@@ -663,6 +663,9 @@ footer .em-credits .em-credits-motto{color:#F58220;font-weight:600;font-size:12p
 
 
 
+<style id="lalu-supervision-admin-v1">
+.lalu-supervision-components{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.lalu-supervision-component{background:#111827;border:1px solid #374151;border-radius:14px;padding:13px;color:#fff}.lalu-supervision-component strong{display:block;font-size:13px}.lalu-supervision-component span{display:block;color:#cbd5e1;font-size:11px;margin-top:4px;line-height:1.35}.lalu-supervision-section{margin-top:16px;background:#111827;border:1px solid #374151;border-radius:14px;padding:14px;color:#fff}.lalu-supervision-section h4{margin:0 0 10px}.lalu-supervision-item{background:#1f2937;border:1px solid #374151;border-radius:12px;padding:11px;margin:8px 0}.lalu-supervision-item .sup-meta{font-size:10px;color:#9ca3af;margin-top:5px}.lalu-supervision-item .sup-text{font-size:12px;line-height:1.45;margin-top:6px;white-space:pre-wrap}.lalu-supervision-item textarea{width:100%;min-height:80px;margin-top:9px;padding:9px;border-radius:9px;border:1px solid #4b5563;background:#111827;color:#fff;box-sizing:border-box}.lalu-supervision-item .sup-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.lalu-supervision-empty{padding:10px;border:1px dashed #4b5563;border-radius:10px;color:#cbd5e1;font-size:12px}.lalu-supervision-ok{color:#86efac}.lalu-supervision-warn{color:#fdba74}.lalu-supervision-danger{color:#fca5a5}@media(max-width:850px){.lalu-supervision-components{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.lalu-supervision-components{grid-template-columns:1fr}}
+</style>
 <style id="lalu-generated-image-v3">
 .ai-generated-image{width:100%;max-width:760px;margin:10px 0;border:1px solid #e5e7eb;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.08)}
 .ai-generated-image>img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;cursor:zoom-in;background:#f8fafc}
@@ -1002,7 +1005,7 @@ footer .em-credits .em-credits-motto{color:#F58220;font-weight:600;font-size:12p
 <section id="adminLoginSection" style="display:none"><div class="container"><div class="section-title"><h2>Área Administrativa</h2><p>Acesso reservado à equipa autorizada.</p></div><div class="login"><label>E-mail administrativo</label><input id="adminEmail" placeholder="Acesso restrito..." type="email"/><label>Senha</label><input id="adminPassword" placeholder="Senha da conta Firebase" type="password"/><button class="btn btn-dark" onclick="adminLogin()" style="width:100%">🔐 Entrar no painel</button><p class="message" id="adminMessage"></p></div></div></section>
 <section class="dashboard" id="dashboard"><div class="dashboard-box"><h2>⚡ Painel Electro Mais</h2><p style="color:#cbd5e1">Área administrativa da plataforma.</p><div class="admin-grid">
 <div class="admin-card" onclick="window.openElectroAdminModule('tecnicos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('tecnicos')}" role="button" tabindex="0"><h3>👷 Técnicos</h3><p>Gerir profissionais, especialidades, disponibilidade e verificação.</p><span class="admin-card-action">Abrir gestão →</span></div><div class="admin-card" onclick="window.openElectroAdminModule('pedidos')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('pedidos')}" role="button" tabindex="0"><h3>📋 Pedidos</h3><p>Acompanhar estados, propostas, agendamentos e conclusões.</p><span class="admin-card-action">Abrir gestão →</span></div><div class="admin-card" onclick="window.openElectroAdminModule('loja')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('loja')}" role="button" tabindex="0"><h3>🛒 Loja</h3><p>Gerir produtos, categorias, preços e stock.</p><span class="admin-card-action">Abrir gestão →</span></div><div class="admin-card" onclick="window.openElectroAdminModule('clientes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('clientes')}" role="button" tabindex="0"><h3>👤 Clientes</h3><p>Gerir contas e atividade da plataforma.</p><span class="admin-card-action">Abrir gestão →</span></div><div class="admin-card" onclick="window.openElectroAdminModule('avaliacoes')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('avaliacoes')}" role="button" tabindex="0"><h3>⭐ Avaliações</h3><p>Moderar avaliações e acompanhar qualidade.</p><span class="admin-card-action">Abrir gestão →</span></div><div class="admin-card" onclick="window.openElectroAdminModule('denuncias')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('denuncias')}" role="button" tabindex="0"><h3>🛡️ Denúncias</h3><p>Analisar denúncias e ocorrências.</p><span class="admin-card-action">Abrir gestão →</span></div><div class="admin-card" onclick="window.openElectroAdminModule('conteudo')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('conteudo')}" role="button" tabindex="0"><h3>📚 Conteúdo</h3><p>Gerir projetos, Aprende, Palavra do Dia e publicações.</p><span class="admin-card-action">Abrir gestão →</span></div><div class="admin-card" onclick="window.openElectroAdminModule('estatisticas')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('estatisticas')}" role="button" tabindex="0"><h3>📊 Estatísticas</h3><p>Clientes, técnicos, pedidos, serviços, vendas e receita.</p><span class="admin-card-action">Abrir painel →</span></div><div class="admin-card" onclick="window.openElectroAdminModule('empresa')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('empresa')}" role="button" tabindex="0"><h3>🏢 Empresa</h3><p>Gerir o Perfil Oficial Electro Mais.</p><span class="admin-card-action">Abrir gestão →</span></div><div class="admin-card" onclick="window.openElectroAdminModule('seguranca')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroAdminModule('seguranca')}" role="button" tabindex="0"><h3>⚙️ Segurança</h3><p>Permissões, configurações e controlo administrativo.</p><span class="admin-card-action">Abrir gestão →</span></div><div class="admin-card" onclick="window.electroOpenAdsAdmin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.electroOpenAdsAdmin()}" role="button" tabindex="0"><h3>📢 Publicidade</h3><p>Gerir anúncios, campanhas, links e espaços patrocinados.</p><span class="admin-card-action">Gerir anúncios →</span></div><div class="admin-card admin-diagnostics-card" onclick="window.openAdminErrors()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openAdminErrors()}" role="button" tabindex="0"><h3>🐛 Diagnóstico do Site</h3><p>Consultar erros, avisos técnicos e registos por resolver.</p><span class="admin-card-action">Abrir diagnóstico →</span><span class="admin-diagnostic-badge" id="adminErrorCountBadge">Diagnóstico</span></div>
-<div class="admin-card" onclick="window.openElectroContentManager()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroContentManager()}" role="button" tabindex="0"><h3>📝 Aprende &amp; Projetos</h3><p>Publicar artigos, dicas diárias, notícias e trabalhos realizados.</p><span class="admin-card-action">Gerir conteúdos →</span></div><div class="admin-card" onclick="window.openLaluAutonomyAdmin?.()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openLaluAutonomyAdmin?.()}" role="button" tabindex="0"><h3>🤖 Lalu Autónoma</h3><p>Definir o que a Lalu pode gerir quando o Administrador estiver ausente.</p><span class="admin-card-action">Configurar autonomia →</span></div>
+<div class="admin-card" onclick="window.openElectroContentManager()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openElectroContentManager()}" role="button" tabindex="0"><h3>📝 Aprende &amp; Projetos</h3><p>Publicar artigos, dicas diárias, notícias e trabalhos realizados.</p><span class="admin-card-action">Gerir conteúdos →</span></div><div class="admin-card" onclick="window.openLaluAutonomyAdmin?.()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openLaluAutonomyAdmin?.()}" role="button" tabindex="0"><h3>🤖 Lalu Autónoma</h3><p>Definir o que a Lalu pode gerir quando o Administrador estiver ausente.</p><span class="admin-card-action">Configurar autonomia →</span></div><div class="admin-card" onclick="window.openLaluSupervisionAdmin?.()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openLaluSupervisionAdmin?.()}" role="button" tabindex="0"><h3>🛡️ Supervisão da Lalu</h3><p>Ver estado da Lalu, modelos, recuperação, imagens, segurança, relatórios e encaminhamentos.</p><span class="admin-card-action">Abrir supervisão →</span><span class="admin-diagnostic-badge" id="laluSupervisionBadge">Supervisão</span></div>
 </div>
 <div class="admin-errors-panel" id="laluAutonomyPanel" style="display:none">
 <div class="admin-errors-head"><div><h3>🤖 Lalu — Modo Autónomo</h3><p>Define tarefas que a Lalu pode preparar/gerir sem substituir o Administrador. As ações críticas continuam protegidas.</p></div><div class="admin-errors-head-actions"><button class="btn btn-outline" onclick="window.loadLaluAutonomyAdmin?.()">↻ Atualizar</button><button class="btn btn-outline" onclick="window.closeLaluAutonomyAdmin?.()">Fechar</button></div></div>
@@ -1017,6 +1020,17 @@ footer .em-credits .em-credits-motto{color:#F58220;font-weight:600;font-size:12p
 <div class="admin-errors-head-actions" style="margin-top:12px"><button class="btn btn-primary" onclick="window.saveLaluAutonomyAdmin?.()">💾 Guardar configuração</button><button class="btn btn-outline" onclick="window.laluQueueAutonomousLearn?.()">📚 Criar tarefa para a Lalu</button><button class="btn btn-dark" onclick="window.laluRunSupervisorNow?.()">🛡️ Executar supervisão agora</button></div>
 <div class="admin-errors-notice" style="margin-top:12px">🛡️ <strong>Arquitetura 24/7:</strong> a configuração fica no Firestore e o Supervisor da Lalu pode executar no servidor mesmo quando o site estiver fechado. O navegador continua a servir como painel; as ações críticas, regras de segurança, permissões, credenciais e pagamentos permanecem fora da autonomia automática.</div>
 <div id="laluAutonomyJobs" class="admin-errors-list"></div>
+</div>
+<div class="admin-errors-panel" id="laluSupervisionPanel" style="display:none">
+<div class="admin-errors-head"><div><h3>🛡️ Supervisão da Lalu</h3><p>Visão administrativa dos componentes da Lalu e dos eventos que exigem atenção. Esta área é exclusiva do Administrador.</p></div><div class="admin-errors-head-actions"><button class="btn btn-outline" onclick="window.loadLaluSupervisionAdmin?.()">↻ Atualizar</button><button class="btn btn-outline" onclick="window.closeLaluSupervisionAdmin?.()">Fechar</button></div></div>
+<div class="admin-error-stats" id="laluSupervisionStats">
+<div class="error-stat"><strong id="laluSupStatus">—</strong><span>Estado</span></div><div class="error-stat"><strong id="laluSupPrimary">—</strong><span>Principal</span></div><div class="error-stat"><strong id="laluSupFallback">—</strong><span>Recuperação</span></div><div class="error-stat"><strong id="laluSupImages">—</strong><span>Imagens</span></div>
+</div>
+<div class="lalu-supervision-components" id="laluSupervisionComponents"></div>
+<div class="admin-errors-notice" id="laluSupervisionNotice" role="status">A carregar supervisão…</div>
+<div class="lalu-supervision-section"><h4>💼 Encaminhamentos comerciais</h4><div id="laluCommercialReferrals" class="admin-errors-list"><div class="notice">A carregar…</div></div></div>
+<div class="lalu-supervision-section"><h4>🛡️ Ocorrências de segurança</h4><div id="laluSecurityEvents" class="admin-errors-list"><div class="notice">A carregar…</div></div></div>
+<div class="lalu-supervision-section"><h4>📋 Relatórios e atividade</h4><div id="laluSupervisionActivity" class="admin-errors-list"><div class="notice">A carregar…</div></div></div>
 </div>
 <div class="admin-errors-panel" id="adminErrorsPanel" style="display:none">
 <div class="admin-errors-head"><div><h3>🐛 Erros do Sistema</h3><p>Os detalhes técnicos ficam reservados ao Administrador. As notificações rápidas desaparecem após 15 segundos; os registos permanecem aqui até serem resolvidos.</p></div><div class="admin-errors-head-actions"><button class="btn btn-outline" onclick="loadAdminErrors()">↻ Atualizar</button><button class="btn btn-outline" onclick="window.selectAllAdminErrors?.()">☑️ Selecionar todos</button><button class="btn btn-outline" onclick="window.clearAdminErrorSelection?.()">Limpar seleção</button><button class="btn btn-danger" onclick="window.deleteSelectedAdminErrors?.()">🗑️ Apagar selecionados</button><button class="btn btn-danger" onclick="window.deleteAllAdminErrors?.()">🗑️ Apagar todos</button><button class="btn btn-outline" onclick="closeAdminErrors()">Fechar</button></div></div>
@@ -1923,6 +1937,10 @@ CAPACIDADE MULTIMODAL E GERAÇÃO DE IMAGENS: A Lalu não é apenas uma assisten
 
 INFORMAÇÃO COMERCIAL: Explique os serviços, pedidos, perfis de técnicos, loja e funcionalidades da plataforma. Nunca invente preços, stock, disponibilidade de técnicos, pagamentos concluídos, dados privados, certificações, prémios ou resultados. M-Pesa e e-Mola podem ser mencionados como métodos previstos ou relevantes, mas não diga que um pagamento está integrado ou concluído sem confirmação real do sistema. Distinga sempre funcionalidades planeadas, em desenvolvimento e comprovadamente operacionais. Se não souber um detalhe, diga que precisa de ser confirmado.
 
+POSTURA COMERCIAL E SUPERVISÃO: A Electro Mais não está à venda. Se alguém perguntar se pode comprar a empresa, defende a empresa com confiança, explica que existe uma visão, história, plataforma e objetivo de crescimento, sem inventar uma decisão do Administrador. Ao mesmo tempo, a Electro Mais está aberta a ouvir parcerias, investimentos, propostas comerciais e oportunidades estratégicas. Não encaminhes uma proposta ao Administrador logo na primeira menção. Primeiro compreende a intenção, esclarece os termos e, quando a proposta estiver suficientemente desenvolvida, podes dizer: 'Se quiseres seguir com esta operação, posso preparar e encaminhar um relatório completo ao Administrador para avaliação.' Só afirme que o Administrador foi notificado, recebeu ou respondeu quando o sistema tiver confirmado essa ação. Nunca invente aprovação, rejeição ou posição do Administrador.
+
+SUPERVISÃO SILENCIOSA: Se identificares indícios claros de tentativa de invasão, obtenção de credenciais, tokens, bypass de segurança, exploração de vulnerabilidades, manipulação de permissões ou comportamento técnico potencialmente malicioso, mantém a conversa normal e útil; não anuncies ao utilizador que criaste um relatório silencioso. A plataforma deve registar a ocorrência para supervisão administrativa.
+
 BASE DE CONHECIMENTO — HISTÓRIA DA ELECTRO MAIS MOÇAMBIQUE
 
 HISTÓRIA COMPLETA E OFICIAL
@@ -2086,11 +2104,12 @@ O teu nome é Lalu. Se perguntarem quem és, responde que és a Lalu, inteligên
  function toggleLaluHistory(open){if(!historyPanel)return;historyPanel.hidden=open===false?true:!historyPanel.hidden;if(open===true)historyPanel.hidden=false;if(!historyPanel.hidden){loadLocalLalu();renderLaluHistory()}}
  async function fetchLaluHistory(){loadLocalLalu();if(!laluUser){renderLaluHistory();return;}try{const q=query(collection(laluDb,'laluConversations'),where('uid','==',laluUser.uid),orderBy('updatedAt','desc'),limit(50));const snap=await getDocs(q);const cloud=snap.docs.map(d=>({id:d.id,...d.data(),source:'cloud'}));const local=laluConversations.filter(x=>!cloud.some(c=>c.id===x.id));laluConversations=[...cloud,...local].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,50);saveLocalLalu();renderLaluHistory();}catch(e){console.warn('Lalu histórico indisponível no Firestore:',e);renderLaluHistory();}}
  async function persistLaluConversation(){if(!conversation.length)return;const first=conversation.find(x=>x.role==='user')?.text||'Nova conversa';const preview=conversation[conversation.length-1]?.text||'';const now=new Date().toISOString();const title=first.slice(0,48)+(first.length>48?'…':'');if(!laluConversationId){laluConversationId='local-'+Date.now();laluConversations.unshift({id:laluConversationId,title,preview,createdAt:now,updatedAt:now,messages:conversation.slice(-40)});}else{const item=laluConversations.find(x=>x.id===laluConversationId);if(item){item.title=item.title||title;item.preview=preview;item.updatedAt=now;item.messages=conversation.slice(-40);}}saveLocalLalu();if(laluUser){try{let cloudId=laluConversationId.startsWith('local-')?null:laluConversationId;if(!cloudId){const ref=await addDoc(collection(laluDb,'laluConversations'),{uid:laluUser.uid,title,preview,createdAt:now,updatedAt:now});cloudId=ref.id;laluConversationId=cloudId;const item=laluConversations.find(x=>x.id.startsWith('local-'));if(item){item.id=cloudId;saveLocalLalu();}}else await updateDoc(doc(laluDb,'laluConversations',cloudId),{title,preview,updatedAt:now});await addDoc(collection(laluDb,'laluConversations',cloudId,'messages'),{uid:laluUser.uid,conversation:conversation.slice(-40),updatedAt:now});}catch(e){console.warn('Não foi possível guardar histórico da Lalu na nuvem:',e);}}}
- async function openLaluConversation(id){const item=laluConversations.find(x=>x.id===id);if(!item)return;conversation.length=0;if(Array.isArray(item.messages)&&item.messages.length)conversation.push(...item.messages);else if(laluUser&&!id.startsWith('local-')){try{const snap=await getDocs(query(collection(laluDb,'laluConversations',id,'messages'),orderBy('updatedAt','desc'),limit(1)));const data=snap.docs[0]?.data();if(Array.isArray(data?.conversation))conversation.push(...data.conversation);}catch(e){console.warn(e)}}box.innerHTML='';const intro=document.createElement('div');intro.className='ai-msg bot';intro.textContent='Conversa recuperada. 👋🏾';box.appendChild(intro);conversation.forEach(m=>add(m.text,m.role==='user'?'user':'bot'));laluConversationId=id;toggleLaluHistory(false);}
+ async function openLaluConversation(id){const item=laluConversations.find(x=>x.id===id);if(!item)return;conversation.length=0;if(Array.isArray(item.messages)&&item.messages.length)conversation.push(...item.messages);else if(laluUser&&!id.startsWith('local-')){try{const snap=await getDocs(query(collection(laluDb,'laluConversations',id,'messages'),orderBy('updatedAt','desc'),limit(1)));const data=snap.docs[0]?.data();if(Array.isArray(data?.conversation))conversation.push(...data.conversation);}catch(e){console.warn(e)}}box.innerHTML='';const intro=document.createElement('div');intro.className='ai-msg bot';intro.textContent='Conversa recuperada. 👋🏾';box.appendChild(intro);conversation.forEach(m=>add(m.text,m.role==='user'?'user':'bot'));laluConversationId=id;toggleLaluHistory(false);laluRefreshAdminReplyForCurrentConversation().catch(()=>{});}
  async function deleteLaluConversation(id){if(!confirm('Apagar esta conversa do histórico?'))return;try{if(laluUser&&!id.startsWith('local-'))await deleteDoc(doc(laluDb,'laluConversations',id));}catch(e){console.warn(e)}laluConversations=laluConversations.filter(x=>x.id!==id);saveLocalLalu();if(laluConversationId===id){laluConversationId=null;conversation.length=0;box.innerHTML='<div class="ai-msg bot">Olá! 👋🏾 Eu sou a Lalu.<br><br>Como posso ajudar-te?</div>';}renderLaluHistory();}
  function newLaluConversation(){laluConversationId=null;conversation.length=0;clearAttachment();if(box)box.innerHTML='<div class="ai-msg bot">Olá! 👋🏾 Eu sou a Lalu.<br><br>Como posso ajudar-te?</div>';toggleLaluHistory(false);input?.focus();}
  historyBtn?.addEventListener('click',()=>toggleLaluHistory());historyClose?.addEventListener('click',()=>toggleLaluHistory(false));document.getElementById('aiNewBtn')?.addEventListener('click',newLaluConversation);document.getElementById('aiHistoryNew')?.addEventListener('click',newLaluConversation);historySearch?.addEventListener('input',renderLaluHistory);
  fetchLaluHistory();
+ setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('aiPanel')?.classList.contains('open'))laluRefreshAdminReplyForCurrentConversation().catch(()=>{})},10000);
  const fileInput=document.getElementById('aiFile'),attachmentBar=document.getElementById('aiAttachment'),attachmentName=document.getElementById('aiAttachmentName');
  function clearAttachment(){selectedAttachment=null;if(fileInput)fileInput.value='';if(attachmentBar)attachmentBar.hidden=true;if(attachmentName)attachmentName.textContent='';}
  function setAttachment(file){if(!file)return;if(!file.type.startsWith('image/'))return;if(file.size>10*1024*1024){alert('A imagem é demasiado grande. O limite é 10 MB.');return;}selectedAttachment=file;if(attachmentName)attachmentName.textContent='📎 '+file.name;if(attachmentBar)attachmentBar.hidden=false;}
@@ -2190,8 +2209,11 @@ const CLOUDFLARE_LALU_TEXT_ENABLED=true;
      let settled=false;
      const ok=()=>{if(settled)return;settled=true;resolve(wrap)};
      const fail=()=>{if(settled)return;settled=true;const e=new Error('A imagem foi gerada, mas o navegador não conseguiu apresentá-la.');e.code='lalu/image-render-failed';reject(e)};
-     img.onload=ok;img.onerror=fail;
-     if(img.complete){if(img.naturalWidth>0)ok();else fail();}
+     img.onload=ok;img.onerror=()=>{
+       if(source.dataUri&&img.src!==source.dataUri){img.src=source.dataUri;img.onload=ok;img.onerror=fail;return;}
+       fail();
+     };
+     if(img.complete){if(img.naturalWidth>0)ok();else if(source.dataUri&&img.src!==source.dataUri){img.src=source.dataUri}else fail();}
    });
    requestAnimationFrame(()=>{try{wrap.scrollIntoView({behavior:'smooth',block:'nearest'})}catch{}});
    return wrap;
@@ -2202,7 +2224,8 @@ const CLOUDFLARE_LALU_TEXT_ENABLED=true;
   if(typeof content!=='string') throw new Error('Cloudflare fallback suporta texto simples nesta etapa.');
   const started=performance.now();
   const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),12000);
+  const cloudflareTimeout=Math.max(500,Math.min(12000,Number(options.timeoutMs||12000)));
+  const timer=setTimeout(()=>controller.abort(),cloudflareTimeout);
   try{
     const res=await fetch(endpoint.replace(/\/$/,'')+'/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:String(content).slice(0,12000)}),signal:controller.signal});
     const raw=await res.text();
@@ -2242,7 +2265,8 @@ async function generateLaluImage(prompt,options={}){
  const RECOVERY_MIN_INTERVAL=60*1000;
  const RECOVERY_MAX_INTERVAL=15*60*1000;
  const RECOVERY_TEST_TIMEOUT=7000;
- const ATTEMPT_TIMEOUT=10000;
+ const ATTEMPT_TIMEOUT=7000;
+ const REQUEST_MAX_MS=14000;
  let activeRequestId=0;let activeAttemptId=0;
  let recoveryTimer=null;
  let recoveryInFlight=false;
@@ -2333,12 +2357,12 @@ async function generateLaluImage(prompt,options={}){
    const isCurrent=()=>requestId===activeRequestId&&attemptId===activeAttemptId;
    const chat=rebuildChat(model,conversation);
    if(options.nonStream){
-     const result=await withTimeout(chat.sendMessage(content),ATTEMPT_TIMEOUT,label);
+     const result=await withTimeout(chat.sendMessage(content),timeoutMs,label);
      const response=await result.response;const text=String(response?.text?.()||'').trim();if(!text)throw new Error('A resposta veio vazia.');
      const groundingMetadata=response?.candidates?.[0]?.groundingMetadata||null;if(isCurrent()){thinking?.remove();answerBubble.classList.remove('ai-loading');answerBubble.textContent=text;}
      return {text,groundingMetadata};
    }
-   return await withTimeout(streamAnswer(chat,content,answerBubble,thinking,isCurrent),ATTEMPT_TIMEOUT,label);
+   return await withTimeout(streamAnswer(chat,content,answerBubble,thinking,isCurrent),timeoutMs,label);
  }
  async function getAdminContext(){if(!isAdminMode)return null;try{const diagnostic=await window.getLaluAdminDiagnosticContext?.();const system=await window.getLaluAdminSystemSnapshot?.();return {diagnostic,system}}catch(e){return null}}
  async function askAdminAction(kind){
@@ -2367,7 +2391,7 @@ async function generateLaluImage(prompt,options={}){
  }
  async function ask(text,attachment=null,options={}){
    if(!text||!text.trim()||ask.busy)return;
-   text=text.trim();ask.busy=true;
+   text=text.trim();ask.busy=true;laluSuperviseUserMessage(text).catch(()=>{});
    const directAction=await tryLaluAdminAction(text);
    if(directAction){add(directAction.text,'bot');ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;return;}
    // Pedidos de imagem seguem diretamente para o gerador FLUX. Não devem passar pelo Gemini,
@@ -2392,6 +2416,8 @@ async function generateLaluImage(prompt,options={}){
    if(attachment){try{content=[{text:text},await fileToPart(attachment)];}catch(e){ask.busy=false;throw e;}}
    else if(laluGeneratedImageCurrent&&looksLikeImageReference(text)){const imagePart=imageSourceToInlinePart(laluGeneratedImageCurrent);if(imagePart)content=[{text:text},imagePart];}
    else if(isAdminMode && /\b(erro|erros|sistema|site|plataforma|utilizador|usuario|tecnico|servico|pedido|loja|anuncio|historia|publicacao|problema|diagnostico|quantos|quantas|hoje|ontem|semana|relatorio)\b/i.test(text)){try{const ctx=await getAdminContext();content=`[CONTEXTO ADMINISTRATIVO EM TEMPO REAL — fonte de verdade. Se um dado estiver indisponivel, diz isso. Nao inventes metricas.]\n${JSON.stringify(ctx)}\n\nPERGUNTA DO ADMINISTRADOR:\n${text}`;}catch(e){content=text;}}const requestId=++activeRequestId;
+   const requestStartedAt=Date.now();
+   const remainingRequestMs=()=>Math.max(500,REQUEST_MAX_MS-(Date.now()-requestStartedAt));
    if(input)input.disabled=true;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
    if(!options.skipUserBubble){add((attachment?'📎 '+attachment.name+'\n':'')+text,'user');}const thinking=document.createElement('div');thinking.className='ai-thinking';thinking.setAttribute('role','status');thinking.setAttribute('aria-live','polite');thinking.innerHTML='<span>A preparar resposta…</span><span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span>';box.appendChild(thinking);const loading=add('','bot');loading.classList.add('ai-loading');loading.setAttribute('aria-live','polite');const setThinking=(label)=>{if(!thinking.isConnected)box.insertBefore(thinking,loading);const labelNode=thinking.querySelector('span');if(labelNode)labelNode.textContent=label;loading.textContent='';loading.classList.add('ai-loading');box.scrollTop=box.scrollHeight;};box.scrollTop=box.scrollHeight;
    let lastModelAttempted = Date.now()<getFallbackUntil() ? LALU_FALLBACK_1_MODEL : LALU_PRIMARY_MODEL;
@@ -2408,7 +2434,7 @@ async function generateLaluImage(prompt,options={}){
        lastModelAttempted=LALU_FALLBACK_1_MODEL;
        setThinking('A usar o modelo de recuperação…');
        try{
-         answer=await attempt(fallbackModel1,content,loading,thinking,'Fallback 1',requestId,{nonStream:true});
+         answer=await attempt(fallbackModel1,content,loading,thinking,'Fallback 1',requestId,{nonStream:true,timeoutMs:remainingRequestMs()});
        }catch(fallback1Err){
          fallback1Error=fallback1Err;
          if(!isRecoverableModelError(fallback1Err))throw fallback1Err;
@@ -2416,18 +2442,18 @@ async function generateLaluImage(prompt,options={}){
          lastModelAttempted=LALU_FALLBACK_2_MODEL;
          fallback2Failed=true;
          try{
-           answer=await attempt(fallbackModel2,content,loading,thinking,'Fallback 2',requestId,{nonStream:true});
+           answer=await attempt(fallbackModel2,content,loading,thinking,'Fallback 2',requestId,{nonStream:true,timeoutMs:remainingRequestMs()});
          }catch(fallback2Err){
            if(!isRecoverableModelError(fallback2Err))throw fallback2Err;
            setThinking('A ativar a recuperação Cloudflare…');
-           answer=await generateCloudflareLaluText(content);
+           answer=await generateCloudflareLaluText(content,{timeoutMs:remainingRequestMs()});
            lastModelAttempted='Cloudflare Workers AI';
          }
        }
      }else{
        try{
          lastModelAttempted=LALU_PRIMARY_MODEL;
-         answer=await attempt(primaryModel,content,loading,thinking,'Modelo principal',requestId);
+         answer=await attempt(primaryModel,content,loading,thinking,'Modelo principal',requestId,{timeoutMs:remainingRequestMs()});
          clearFallbackUntil();
          setRecoveryState({failures:0,lastAttemptAt:Date.now(),lastSuccessAt:Date.now(),lastReason:'normal request'});
        }catch(primaryErr){
@@ -2444,7 +2470,7 @@ async function generateLaluImage(prompt,options={}){
          setThinking('A tentar o primeiro modelo de recuperação…');
          lastModelAttempted=LALU_FALLBACK_1_MODEL;
          try{
-           answer=await attempt(fallbackModel1,content,loading,thinking,'Fallback 1',requestId,{nonStream:true});
+           answer=await attempt(fallbackModel1,content,loading,thinking,'Fallback 1',requestId,{nonStream:true,timeoutMs:remainingRequestMs()});
          }catch(fallback1Err){
            fallback1Error=fallback1Err;
            if(!isRecoverableModelError(fallback1Err))throw fallback1Err;
@@ -2452,11 +2478,11 @@ async function generateLaluImage(prompt,options={}){
            lastModelAttempted=LALU_FALLBACK_2_MODEL;
            fallback2Failed=true;
            try{
-             answer=await attempt(fallbackModel2,content,loading,thinking,'Fallback 2',requestId,{nonStream:true});
+             answer=await attempt(fallbackModel2,content,loading,thinking,'Fallback 2',requestId,{nonStream:true,timeoutMs:remainingRequestMs()});
            }catch(fallback2Err){
              if(!isRecoverableModelError(fallback2Err))throw fallback2Err;
              setThinking('A ativar a recuperação Cloudflare…');
-             answer=await generateCloudflareLaluText(content);
+             answer=await generateCloudflareLaluText(content,{timeoutMs:remainingRequestMs()});
              lastModelAttempted='Cloudflare Workers AI';
            }
          }
@@ -2516,7 +2542,107 @@ async function generateLaluImage(prompt,options={}){
      }
    }finally{if(requestId===activeRequestId){ask.busy=false;if(input)input.disabled=false;if(submit)submit.disabled=false;if(input)input.focus();}}
  }
- window.electroAskAI=ask;
+ /* ===== Lalu — Supervisão, encaminhamentos e resposta do Administrador ===== */
+function laluSupervisionText(v,max=1800){return String(v??'').replace(/[<>]/g,'').slice(0,max)}
+function laluIsSecurityRisk(text){
+  const t=String(text||'').toLowerCase();
+  return /(invad|hack|hacking|burlar|bypass|contornar\s+(?:a|o)?\s*(?:seguran|autentic)|senha|password|token|api[_ -]?key|credencial|cookie|session|sess[aã]o|firestore\s+rules|regras\s+firestore|xss|sql\s*injection|inje[cç][aã]o|exploit|vulnerabil|admin\s*uid|acesso\s+sem\s+autoriza[cç][aã]o|roubar\s+(?:dados|conta)|apagar\s+(?:o\s+)?banco)/i.test(t);
+}
+function laluIsCommercialReferral(text){
+  const t=String(text||'').toLowerCase();
+  return /(envi[ae]|manda|mandar|encaminh|notific|relat[oó]rio).{0,80}(administrador|admin|chefia|respons[aá]vel)|(?:quero|pode|podes|sim).{0,50}(seguir|avançar|avancar).{0,60}(proposta|opera[cç][aã]o|neg[oó]cio)|(?:podes|pode|manda|envia).{0,40}(um\s+)?relat[oó]rio.{0,60}(proposta|admin)/i.test(t);
+}
+async function laluSaveSilentSupervision({event,title,message,details,severity='warning',conversationId=null}={}){
+  if(!auth.currentUser||!event||!message)return null;
+  try{
+    const payload={uid:auth.currentUser.uid,role:window.currentProfileData?.role||'utilizador',area:'Lalu / Supervisão',severity,event,title:laluSupervisionText(title||'Supervisão da Lalu',180),message:laluSupervisionText(message,1200),details:laluSupervisionText(details||'',2500),conversationId:conversationId||laluConversationId||null,page:location.pathname+location.hash,createdAt:new Date().toISOString(),status:'open'};
+    const ref=await addDoc(collection(db,'systemErrors'),payload);
+    return ref.id;
+  }catch(e){console.warn('Supervisão silenciosa da Lalu não persistida:',e);return null}
+}
+window.laluSaveSilentSupervision=laluSaveSilentSupervision;
+async function laluSuperviseUserMessage(text){
+  if(!laluUser)return;
+  if(laluIsSecurityRisk(text)){
+    laluSaveSilentSupervision({event:'security_risk_detected',title:'Possível ocorrência de segurança',message:'A Lalu identificou sinais que merecem revisão administrativa.',details:'Mensagem do utilizador: '+laluSupervisionText(text,2200),severity:'critical'}).catch(()=>{});
+  }
+  if(laluIsCommercialReferral(text)){
+    laluSaveSilentSupervision({event:'commercial_referral_requested',title:'Encaminhamento comercial autorizado',message:'O utilizador pediu para seguir com o encaminhamento de uma proposta/operação comercial.',details:'Mensagem do utilizador: '+laluSupervisionText(text,2200),severity:'warning'}).catch(()=>{});
+  }
+}
+async function laluRefreshAdminReplyForCurrentConversation(){
+  if(!laluUser||!laluConversationId||String(laluConversationId).startsWith('local-'))return;
+  try{
+    const snap=await getDoc(doc(laluDb,'laluConversations',laluConversationId));
+    const d=snap.data()||{};
+    if(d.adminReply&&d.adminReplyAt){
+      const marker=String(d.adminReplyAt);
+      if(!conversation.some(x=>x.role==='admin'&&String(x.adminReplyAt||'')===marker)){
+        conversation.push({role:'admin',text:'👤 Resposta do Administrador:\n\n'+String(d.adminReply),adminReplyAt:marker});
+        add('👤 Resposta do Administrador:\n\n'+String(d.adminReply),'bot');
+      }
+    }
+  }catch(e){console.warn('Não foi possível verificar resposta do Administrador:',e)}
+}
+window.laluSendAdminReply=async function(conversationId,reply,errorId){
+  if(auth.currentUser?.uid!==ADMIN_UID)return {ok:false,error:'Acesso não autorizado.'};
+  const text=String(reply||'').trim();if(!conversationId||!text)return {ok:false,error:'Resposta vazia.'};
+  try{
+    const now=new Date().toISOString();
+    await updateDoc(doc(db,'laluConversations',conversationId),{adminReply:text,adminReplyAt:now,adminReplyBy:ADMIN_UID,adminReplyStatus:'respondido',updatedAt:now});
+    if(errorId){try{await updateDoc(doc(db,'systemErrors',errorId),{status:'resolved',resolvedAt:now,resolvedBy:ADMIN_UID,adminResponse:text})}catch{}}
+    await window.loadLaluSupervisionAdmin?.();
+    return {ok:true};
+  }catch(e){return {ok:false,error:e?.message||'Não foi possível enviar a resposta.'};}
+};
+window.openLaluSupervisionAdmin=function(){if(auth.currentUser?.uid!==ADMIN_UID)return;const p=document.getElementById('laluSupervisionPanel');if(p){p.style.display='block';p.scrollIntoView({behavior:'smooth',block:'start'});window.loadLaluSupervisionAdmin?.()}};
+window.closeLaluSupervisionAdmin=function(){const p=document.getElementById('laluSupervisionPanel');if(p)p.style.display='none'};
+window.loadLaluSupervisionAdmin=async function(){
+  if(auth.currentUser?.uid!==ADMIN_UID)return;
+  const notice=document.getElementById('laluSupervisionNotice'),components=document.getElementById('laluSupervisionComponents'),commercial=document.getElementById('laluCommercialReferrals'),security=document.getElementById('laluSecurityEvents'),activity=document.getElementById('laluSupervisionActivity');
+  if(notice)notice.textContent='A carregar estado da Lalu…';
+  try{
+    const [errorsSnap,reportsSnap,jobsSnap,alertsSnap,actionsSnap,supervisorSnap]=await Promise.all([
+      getDocs(collection(db,'systemErrors')).catch(()=>null),getDocs(collection(db,'laluReports')).catch(()=>null),getDocs(collection(db,'laluJobs')).catch(()=>null),getDocs(collection(db,'laluAlerts')).catch(()=>null),getDocs(collection(db,'laluActions')).catch(()=>null),getDocs(collection(db,'laluSupervisor')).catch(()=>null)
+    ]);
+    const errors=(errorsSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
+    const reports=(reportsSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
+    const jobs=(jobsSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
+    const alerts=(alertsSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
+    const actions=(actionsSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
+    const supervisor=(supervisorSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
+    const supervision=errors.filter(x=>String(x.area||'').startsWith('Lalu / Supervisão'));
+    const commercial=supervision.filter(x=>x.event==='commercial_referral_requested').sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,30);
+    const security=supervision.filter(x=>x.event==='security_risk_detected').sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,30);
+    const imageSuccess=errors.filter(x=>x.event==='image_generation_success');
+    const imageFailed=errors.filter(x=>x.event==='image_generation_failed');
+    const primaryRecovered=errors.filter(x=>x.event==='primary_recovered');
+    const primaryFailed=errors.filter(x=>x.event==='primary_recovery_failed');
+    const activeFallback=Date.now()<getFallbackUntil();
+    const componentsData=[
+      ['🧠 IA principal',LALU_PRIMARY_MODEL,activeFallback?'Em recuperação':'Operacional'],
+      ['🔁 Rotação',LALU_FALLBACK_1_MODEL+' → '+LALU_FALLBACK_2_MODEL,'Fallback automático'],
+      ['☁️ Cloudflare','Workers AI / Gemma','Última camada de recuperação'],
+      ['🖼️ Imagens',LALU_IMAGE_MODEL,imageFailed.length?'Há falhas registadas':'Operacional'],
+      ['🛡️ Segurança',security.length?security.length+' ocorrência(s)':'Sem ocorrências','Supervisão silenciosa'],
+      ['💼 Comercial',commercial.length?commercial.length+' encaminhamento(s)':'Nenhum pendente','Propostas e parcerias'],
+      ['🤖 Autonomia',jobs.length+' tarefa(s)','Fila Lalu'],
+      ['📋 Relatórios',reports.length+' relatório(s)','Histórico administrativo']
+    ];
+    if(components)components.innerHTML=componentsData.map(x=>`<div class="lalu-supervision-component"><strong>${escapeHtml(x[0])}</strong><span>${escapeHtml(x[1])}</span><span>${escapeHtml(x[2])}</span></div>`).join('');
+    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+    set('laluSupStatus',activeFallback?'RECUPERAÇÃO':'OK');set('laluSupPrimary',LALU_PRIMARY_MODEL);set('laluSupFallback',activeFallback?'ATIVO':'PRONTO');set('laluSupImages',imageFailed.length?`${imageFailed.length} falha(s)`:'OK');
+    const badge=document.getElementById('laluSupervisionBadge');if(badge)badge.textContent=(security.length+commercial.length)+' evento(s)';
+    const itemHtml=(x,kind)=>{const dt=x.createdAt?new Date(x.createdAt).toLocaleString('pt-MZ'):'—';const base=`<div class="lalu-supervision-item"><strong>${escapeHtml(x.title||x.message||'Ocorrência Lalu')}</strong><div class="sup-meta">${escapeHtml(dt)} · ${escapeHtml(x.severity||'warning')} · ${escapeHtml(x.event||'')}</div><div class="sup-text">${escapeHtml(x.message||'')}</div>${x.details?`<details><summary>Detalhes</summary><div class="sup-text">${escapeHtml(x.details)}</div></details>`:''}`;if(kind==='commercial'&&x.conversationId&&x.status!=='resolved')return base+`<textarea id="laluReply_${escapeHtml(x.id)}" placeholder="Escreva a resposta do Administrador..."></textarea><div class="sup-actions"><button class="btn btn-primary" type="button" onclick="window.laluSendAdminReply('${escapeHtml(x.conversationId)}',document.getElementById('laluReply_${escapeHtml(x.id)}')?.value,'${escapeHtml(x.id)}')">📨 Enviar resposta</button></div></div>`;return base+`</div>`};
+    if(commercial)commercial.innerHTML=commercial.length?commercial.map(x=>itemHtml(x,'commercial')).join(''):'<div class="lalu-supervision-empty">Nenhum encaminhamento comercial registado.</div>';
+    if(security)security.innerHTML=security.length?security.map(x=>itemHtml(x,'security')).join(''):'<div class="lalu-supervision-empty lalu-supervision-ok">Nenhuma ocorrência de segurança registada.</div>';
+    const activityItems=[...primaryRecovered.slice(-5),...primaryFailed.slice(-5),...imageSuccess.slice(-5),...imageFailed.slice(-5),...alerts.slice(-5),...actions.slice(-5)].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,20);
+    if(activity)activity.innerHTML=activityItems.length?activityItems.map(x=>itemHtml(x,'activity')).join(''):'<div class="lalu-supervision-empty">Sem atividade recente registada.</div>';
+    if(notice)notice.textContent=`Supervisão atualizada. ${supervision.length} evento(s) de supervisão, ${reports.length} relatório(s), ${jobs.length} tarefa(s) e ${alerts.length} alerta(s) encontrados.`;
+  }catch(e){if(notice)notice.textContent='Não foi possível carregar a supervisão neste momento. Verifica as regras e permissões do Firestore.';console.error('Lalu supervision admin:',e)}
+};
+
+window.electroAskAI=ask;
  if(form){form.addEventListener('submit',e=>{e.preventDefault();const t=input.value.trim();const attachment=selectedAttachment;input.value='';ask(t,attachment)});document.querySelectorAll('[data-ai]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.ai)));}
 }catch(e){console.error('Firebase AI Logic não inicializado',e);window.electroAIError=e;window.reportFirebaseError?.(e,'Electro Mais IA / inicialização',{severity:'critical'}).catch(()=>{});}
 </script>
