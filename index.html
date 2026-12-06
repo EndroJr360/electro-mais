@@ -2071,13 +2071,17 @@ O teu nome é Lalu. Se perguntarem quem és, responde que és a Lalu, inteligên
  const LALU_FALLBACK_1_MODEL="gemini-3.8-flash";
  const LALU_FALLBACK_2_MODEL="gemini-3.5-flash-lite";
  let systemInstruction=baseSystemInstruction;
- const generationConfig={maxOutputTokens:900,thinkingConfig:{thinkingLevel:"LOW"}};
+ const generationConfig={maxOutputTokens:4096,thinkingConfig:{thinkingLevel:"LOW"}};
+ const laluPersonalityInstruction=`
+
+PERSONALIDADE E TOM DA LALU:
+Sê uma assistente próxima, inteligente, natural e profissional. Fala em português natural de Moçambique, com simpatia e confiança, sem formalidade excessiva. Soa como uma colega competente e atenta, não como uma funcionária distante ou uma professora rígida. Evita frases feitas e aberturas repetitivas como “Compreendo perfeitamente a sua questão”, “Estou aqui para ajudar” ou “Como posso ajudá-lo hoje?” quando não acrescentam valor. Responde diretamente ao que foi perguntado, adapta o tom ao contexto e usa humor leve quando apropriado. Não infantilizes o utilizador, não uses Mimi em excesso e não transformes respostas simples em discursos longos. Com clientes, sê acolhedora e clara; com técnicos, prática e respeitosa; com o Administrador, objetiva, estratégica e transparente. Se não souberes, admite com naturalidade. Nunca inventes ações, notificações, decisões ou resultados.`;
  let primaryModel=getGenerativeModel(ai,{model:LALU_PRIMARY_MODEL,systemInstruction,tools:[{googleSearch:{}}]});
  let fallbackModel1=getGenerativeModel(ai,{model:LALU_FALLBACK_1_MODEL,systemInstruction,tools:[{googleSearch:{}}]});
  let fallbackModel2=getGenerativeModel(ai,{model:LALU_FALLBACK_2_MODEL,systemInstruction});
  function refreshLaluIdentity(user){
    isAdminMode=!!(user&&user.uid===ADMIN_UID);
-   systemInstruction=baseSystemInstruction+(isAdminMode?adminSystemInstruction:"\n\nIDENTIDADE:\nO teu nome é Lalu. Se perguntarem quem és, responde que és a Lalu, inteligência artificial da Electro Mais Moçambique. ");
+   systemInstruction=baseSystemInstruction+laluPersonalityInstruction+(isAdminMode?adminSystemInstruction:"\n\nIDENTIDADE:\nO teu nome é Lalu. Se perguntarem quem és, responde que és a Lalu, inteligência artificial da Electro Mais Moçambique. ");
    primaryModel=getGenerativeModel(ai,{model:LALU_PRIMARY_MODEL,systemInstruction,tools:[{googleSearch:{}}]});
    fallbackModel1=getGenerativeModel(ai,{model:LALU_FALLBACK_1_MODEL,systemInstruction,tools:[{googleSearch:{}}]});
    fallbackModel2=getGenerativeModel(ai,{model:LALU_FALLBACK_2_MODEL,systemInstruction});
@@ -2086,30 +2090,31 @@ O teu nome é Lalu. Se perguntarem quem és, responde que és a Lalu, inteligên
    const badge=document.querySelector(".ai-brand small");
    if(badge)badge.textContent=isAdminMode?"Inteligência Artificial · Modo Administrador":"Inteligência Artificial da Electro Mais";
  }
- onAuthStateChanged(auth,user=>{laluUser=user;refreshLaluIdentity(user);fetchLaluHistory();});
  refreshLaluIdentity(auth.currentUser);
  if(Date.now()<getFallbackUntil())schedulePrimaryRecovery();
  const form=document.getElementById('aiForm'),input=document.getElementById('aiInput'),box=document.getElementById('aiMessages');
  const conversation=[];
  let selectedAttachment=null;
- let laluUser=null, laluConversationId=null, laluConversations=[];
+ let laluUser=auth.currentUser||null, laluConversationId=null, laluConversations=[];
+ let laluSessionEpoch=0;
  const laluDb=getFirestore(app);
  const historyBtn=document.getElementById('aiHistoryBtn'),historyPanel=document.getElementById('aiHistory'),historyClose=document.getElementById('aiHistoryClose'),historyList=document.getElementById('aiHistoryList'),historySearch=document.getElementById('aiHistorySearch');
  function laluEscape(v){const d=document.createElement('div');d.textContent=String(v??'');return d.innerHTML}
  function laluHistoryKey(){return laluUser?.uid?`electroMaisLaluLocal.${laluUser.uid}`:'electroMaisLaluLocal.guest'}
- function saveLocalLalu(){try{localStorage.setItem(laluHistoryKey(),JSON.stringify(laluConversations.slice(0,30)))}catch{}}
- function loadLocalLalu(){try{laluConversations=JSON.parse(localStorage.getItem(laluHistoryKey())||'[]')||[]}catch{laluConversations=[]}}
+ function saveLocalLalu(){try{const uid=laluUser?.uid||null;const safe=laluConversations.filter(x=>(x.uid||null)===uid).slice(0,30);localStorage.setItem(laluHistoryKey(),JSON.stringify(safe))}catch{}}
+ function loadLocalLalu(){try{const uid=laluUser?.uid||null;laluConversations=(JSON.parse(localStorage.getItem(laluHistoryKey())||'[]')||[]).map(x=>({...x,uid:x.uid||uid})).filter(x=>(x.uid||null)===uid)}catch{laluConversations=[]}}
  function formatLaluDate(v){try{return new Date(v).toLocaleString('pt-MZ',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch{return ''}}
  function renderLaluHistory(){if(!historyList)return;const q=(historySearch?.value||'').trim().toLowerCase();const rows=laluConversations.filter(c=>!q||String(c.title||'').toLowerCase().includes(q)||String(c.preview||'').toLowerCase().includes(q));if(!rows.length){historyList.innerHTML='<div class="ai-history-empty">Nenhuma conversa encontrada.</div>';return;}historyList.innerHTML=rows.map(c=>`<div class="ai-history-item" data-lalu-conv="${laluEscape(c.id)}"><div class="ai-history-main"><strong>${laluEscape(c.title||'Nova conversa')}</strong><small>${laluEscape(c.preview||'Sem mensagens')} · ${laluEscape(formatLaluDate(c.updatedAt||c.createdAt))}</small></div><button type="button" class="ai-history-delete" data-lalu-delete="${laluEscape(c.id)}" title="Apagar conversa" aria-label="Apagar conversa">🗑️</button></div>`).join('');historyList.querySelectorAll('[data-lalu-conv]').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('[data-lalu-delete]'))return;openLaluConversation(el.dataset.laluConv)}));historyList.querySelectorAll('[data-lalu-delete]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();deleteLaluConversation(el.dataset.laluDelete)}))}
  function toggleLaluHistory(open){if(!historyPanel)return;historyPanel.hidden=open===false?true:!historyPanel.hidden;if(open===true)historyPanel.hidden=false;if(!historyPanel.hidden){loadLocalLalu();renderLaluHistory()}}
- async function fetchLaluHistory(){loadLocalLalu();if(!laluUser){renderLaluHistory();return;}try{const q=query(collection(laluDb,'laluConversations'),where('uid','==',laluUser.uid),orderBy('updatedAt','desc'),limit(50));const snap=await getDocs(q);const cloud=snap.docs.map(d=>({id:d.id,...d.data(),source:'cloud'}));const local=laluConversations.filter(x=>!cloud.some(c=>c.id===x.id));laluConversations=[...cloud,...local].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,50);saveLocalLalu();renderLaluHistory();}catch(e){console.warn('Lalu histórico indisponível no Firestore:',e);renderLaluHistory();}}
- async function persistLaluConversation(){if(!conversation.length)return;const first=conversation.find(x=>x.role==='user')?.text||'Nova conversa';const preview=conversation[conversation.length-1]?.text||'';const now=new Date().toISOString();const title=first.slice(0,48)+(first.length>48?'…':'');if(!laluConversationId){laluConversationId='local-'+Date.now();laluConversations.unshift({id:laluConversationId,title,preview,createdAt:now,updatedAt:now,messages:conversation.slice(-40)});}else{const item=laluConversations.find(x=>x.id===laluConversationId);if(item){item.title=item.title||title;item.preview=preview;item.updatedAt=now;item.messages=conversation.slice(-40);}}saveLocalLalu();if(laluUser){try{let cloudId=laluConversationId.startsWith('local-')?null:laluConversationId;if(!cloudId){const ref=await addDoc(collection(laluDb,'laluConversations'),{uid:laluUser.uid,title,preview,createdAt:now,updatedAt:now});cloudId=ref.id;laluConversationId=cloudId;const item=laluConversations.find(x=>x.id.startsWith('local-'));if(item){item.id=cloudId;saveLocalLalu();}}else await updateDoc(doc(laluDb,'laluConversations',cloudId),{title,preview,updatedAt:now});await addDoc(collection(laluDb,'laluConversations',cloudId,'messages'),{uid:laluUser.uid,conversation:conversation.slice(-40),updatedAt:now});}catch(e){console.warn('Não foi possível guardar histórico da Lalu na nuvem:',e);}}}
- async function openLaluConversation(id){const item=laluConversations.find(x=>x.id===id);if(!item)return;conversation.length=0;if(Array.isArray(item.messages)&&item.messages.length)conversation.push(...item.messages);else if(laluUser&&!id.startsWith('local-')){try{const snap=await getDocs(query(collection(laluDb,'laluConversations',id,'messages'),orderBy('updatedAt','desc'),limit(1)));const data=snap.docs[0]?.data();if(Array.isArray(data?.conversation))conversation.push(...data.conversation);}catch(e){console.warn(e)}}box.innerHTML='';const intro=document.createElement('div');intro.className='ai-msg bot';intro.textContent='Conversa recuperada. 👋🏾';box.appendChild(intro);conversation.forEach(m=>add(m.text,m.role==='user'?'user':'bot'));laluConversationId=id;toggleLaluHistory(false);laluRefreshAdminReplyForCurrentConversation().catch(()=>{});}
+ async function fetchLaluHistory(){const uid=laluUser?.uid||null,epoch=laluSessionEpoch;loadLocalLalu();if(!uid){laluConversations=[];renderLaluHistory();return;}try{const q=query(collection(laluDb,'laluConversations'),where('uid','==',uid),orderBy('updatedAt','desc'),limit(50));const snap=await getDocs(q);if(epoch!==laluSessionEpoch||laluUser?.uid!==uid)return;const cloud=snap.docs.map(d=>({id:d.id,...d.data(),source:'cloud'})).filter(x=>x.uid===uid);const local=laluConversations.filter(x=>x.uid===uid&&!cloud.some(c=>c.id===x.id));laluConversations=[...cloud,...local].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,50);saveLocalLalu();renderLaluHistory();}catch(e){if(epoch!==laluSessionEpoch)return;console.warn('Lalu histórico indisponível no Firestore:',e);renderLaluHistory();}}
+ async function persistLaluConversation(){if(!conversation.length)return;const ownerUid=laluUser?.uid||null,epoch=laluSessionEpoch;const first=conversation.find(x=>x.role==='user')?.text||'Nova conversa';const preview=conversation[conversation.length-1]?.text||'';const now=new Date().toISOString();const title=first.slice(0,48)+(first.length>48?'…':'');if(!laluConversationId){laluConversationId='local-'+Date.now();laluConversations.unshift({id:laluConversationId,uid:ownerUid,title,preview,createdAt:now,updatedAt:now,messages:conversation.slice(-40)});}else{const item=laluConversations.find(x=>x.id===laluConversationId);if(item){item.title=item.title||title;item.preview=preview;item.updatedAt=now;item.messages=conversation.slice(-40);}}saveLocalLalu();if(laluUser&&laluUser.uid===ownerUid&&epoch===laluSessionEpoch){try{let cloudId=laluConversationId.startsWith('local-')?null:laluConversationId;if(!cloudId){const ref=await addDoc(collection(laluDb,'laluConversations'),{uid:laluUser.uid,title,preview,createdAt:now,updatedAt:now});cloudId=ref.id;if(epoch!==laluSessionEpoch||laluUser?.uid!==ownerUid)return;laluConversationId=cloudId;const item=laluConversations.find(x=>x.id.startsWith('local-'));if(item){item.id=cloudId;saveLocalLalu();}}else await updateDoc(doc(laluDb,'laluConversations',cloudId),{title,preview,updatedAt:now});if(epoch!==laluSessionEpoch||laluUser?.uid!==ownerUid)return;await addDoc(collection(laluDb,'laluConversations',cloudId,'messages'),{uid:laluUser.uid,conversation:conversation.slice(-40),updatedAt:now});}catch(e){console.warn('Não foi possível guardar histórico da Lalu na nuvem:',e);}}}
+ async function openLaluConversation(id){const item=laluConversations.find(x=>x.id===id&&((x.uid||null)===(laluUser?.uid||null)));if(!item)return;const ownerUid=laluUser?.uid||null,epoch=laluSessionEpoch;conversation.length=0;if(Array.isArray(item.messages)&&item.messages.length)conversation.push(...item.messages);else if(laluUser&&!id.startsWith('local-')){try{const snap=await getDocs(query(collection(laluDb,'laluConversations',id,'messages'),orderBy('updatedAt','desc'),limit(1)));const data=snap.docs[0]?.data();if(epoch!==laluSessionEpoch||ownerUid!==(laluUser?.uid||null))return;if(Array.isArray(data?.conversation))conversation.push(...data.conversation);}catch(e){console.warn(e)}}box.innerHTML='';const intro=document.createElement('div');intro.className='ai-msg bot';intro.textContent='Conversa recuperada. 👋🏾';box.appendChild(intro);conversation.forEach(m=>add(m.text,m.role==='user'?'user':'bot'));laluConversationId=id;toggleLaluHistory(false);laluRefreshAdminReplyForCurrentConversation().catch(()=>{});}
  async function deleteLaluConversation(id){if(!confirm('Apagar esta conversa do histórico?'))return;try{if(laluUser&&!id.startsWith('local-'))await deleteDoc(doc(laluDb,'laluConversations',id));}catch(e){console.warn(e)}laluConversations=laluConversations.filter(x=>x.id!==id);saveLocalLalu();if(laluConversationId===id){laluConversationId=null;conversation.length=0;box.innerHTML='<div class="ai-msg bot">Olá! 👋🏾 Eu sou a Lalu.<br><br>Como posso ajudar-te?</div>';}renderLaluHistory();}
  function newLaluConversation(){laluConversationId=null;conversation.length=0;clearAttachment();if(box)box.innerHTML='<div class="ai-msg bot">Olá! 👋🏾 Eu sou a Lalu.<br><br>Como posso ajudar-te?</div>';toggleLaluHistory(false);input?.focus();}
+ onAuthStateChanged(auth,user=>{const nextUid=user?.uid||null,oldUid=laluUser?.uid||null;if(nextUid!==oldUid){laluSessionEpoch++;conversation.length=0;laluConversationId=null;laluConversations=[];clearAttachment();selectedAttachment=null;activeRequestId++;if(input)input.disabled=false;const submitNow=form?.querySelector('button[type="submit"]');if(submitNow)submitNow.disabled=false;if(box)box.innerHTML='<div class="ai-msg bot">Olá! 👋🏾 Como posso ajudar-te?</div>';if(historyList)historyList.innerHTML='<div class="ai-history-empty">A carregar conversas…</div>';if(historyPanel)historyPanel.hidden=true;}laluUser=user||null;refreshLaluIdentity(user);fetchLaluHistory();});
  historyBtn?.addEventListener('click',()=>toggleLaluHistory());historyClose?.addEventListener('click',()=>toggleLaluHistory(false));document.getElementById('aiNewBtn')?.addEventListener('click',newLaluConversation);document.getElementById('aiHistoryNew')?.addEventListener('click',newLaluConversation);historySearch?.addEventListener('input',renderLaluHistory);
  fetchLaluHistory();
- setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('aiPanel')?.classList.contains('open'))laluRefreshAdminReplyForCurrentConversation().catch(()=>{})},10000);
+ setInterval(()=>{if(document.visibilityState!=='visible')return;if(document.getElementById('aiPanel')?.classList.contains('open'))laluRefreshAdminReplyForCurrentConversation().catch(()=>{});if(auth.currentUser?.uid===ADMIN_UID&&document.getElementById('laluSupervisionPanel')?.style.display!=='none')window.loadLaluSupervisionAdmin?.().catch(()=>{})},30000);
  const fileInput=document.getElementById('aiFile'),attachmentBar=document.getElementById('aiAttachment'),attachmentName=document.getElementById('aiAttachmentName');
  function clearAttachment(){selectedAttachment=null;if(fileInput)fileInput.value='';if(attachmentBar)attachmentBar.hidden=true;if(attachmentName)attachmentName.textContent='';}
  function setAttachment(file){if(!file)return;if(!file.type.startsWith('image/'))return;if(file.size>10*1024*1024){alert('A imagem é demasiado grande. O limite é 10 MB.');return;}selectedAttachment=file;if(attachmentName)attachmentName.textContent='📎 '+file.name;if(attachmentBar)attachmentBar.hidden=false;}
@@ -2275,8 +2280,8 @@ async function generateLaluImage(prompt,options={}){
  const RECOVERY_MIN_INTERVAL=60*1000;
  const RECOVERY_MAX_INTERVAL=15*60*1000;
  const RECOVERY_TEST_TIMEOUT=7000;
- const ATTEMPT_TIMEOUT=7000;
- const REQUEST_MAX_MS=14000;
+ const ATTEMPT_TIMEOUT=18000;
+ const REQUEST_MAX_MS=45000;
  let activeRequestId=0;let activeAttemptId=0;
  let recoveryTimer=null;
  let recoveryInFlight=false;
@@ -2296,7 +2301,7 @@ async function generateLaluImage(prompt,options={}){
    return Math.min(RECOVERY_MAX_INTERVAL,RECOVERY_MIN_INTERVAL*Math.pow(2,Math.min(n,4)));
  }
  async function testPrimaryRecovery(reason='scheduled'){
-   if(recoveryInFlight||Date.now()<getFallbackUntil())return false;
+   if(recoveryInFlight||!getFallbackUntil())return false;
    recoveryInFlight=true;
    const started=Date.now();
    try{
@@ -2304,13 +2309,15 @@ async function generateLaluImage(prompt,options={}){
      const result=await withTimeout(chat.sendMessage('Responde apenas: OK'),RECOVERY_TEST_TIMEOUT,'Teste de recuperação do modelo principal');
      const text=String(result?.response?.text?.()||'').trim();
      if(!text)throw new Error('Teste de recuperação sem resposta.');
-     clearFallbackUntil();
-     setRecoveryState({failures:0,lastAttemptAt:Date.now(),lastSuccessAt:Date.now(),lastReason:reason,lastDurationMs:Date.now()-started});
+     const until=getFallbackUntil();
+     setRecoveryState({failures:0,lastAttemptAt:Date.now(),lastSuccessAt:Date.now(),recoveredAt:Date.now(),lastReason:reason,lastDurationMs:Date.now()-started});
+     if(Date.now()>=until)clearFallbackUntil();
      window.reportFirebaseError?.({message:'Primary model recovered',code:'lalu/primary-recovered'},'Electro Mais IA',{severity:'info',event:'primary_recovered',model:LALU_PRIMARY_MODEL,recoveryReason:reason,durationMs:Date.now()-started}).catch(()=>{});
      return true;
    }catch(e){
      const st=getRecoveryState();
      const failures=Math.min(8,Number(st.failures||0)+1);
+     if(Date.now()>=getFallbackUntil())setFallbackUntil(Date.now()+FALLBACK_DURATION);
      setRecoveryState({failures,lastAttemptAt:Date.now(),lastSuccessAt:st.lastSuccessAt||null,lastReason:reason,lastError:String(e?.message||e).slice(0,500)});
      window.reportFirebaseError?.(e,'Electro Mais IA',{severity:'warning',event:'primary_recovery_failed',model:LALU_PRIMARY_MODEL,recoveryReason:reason,recoveryFailures:failures,durationMs:Date.now()-started}).catch(()=>{});
      return false;
@@ -2324,32 +2331,33 @@ async function generateLaluImage(prompt,options={}){
    const until=getFallbackUntil();
    if(!until)return;
    const st=getRecoveryState();
-   const target=Math.max(until,Number(st.lastAttemptAt||0)+getRecoveryWaitMs());
+   const nextProbe=Number(st.lastAttemptAt||0)+getRecoveryWaitMs();
+   const target=Date.now()<until?Math.min(until,Math.max(Date.now()+1000,nextProbe||Date.now()+RECOVERY_MIN_INTERVAL)):Date.now()+1000;
    const delay=Math.max(1000,target-Date.now());
    recoveryTimer=setTimeout(async()=>{
-     if(Date.now()<getFallbackUntil()){schedulePrimaryRecovery();return;}
-     await testPrimaryRecovery('15-minute recovery window');
+     await testPrimaryRecovery(Date.now()<getFallbackUntil()?'silent background recovery':'15-minute recovery window');
+     if(Date.now()>=getFallbackUntil()&&getRecoveryState().recoveredAt){clearFallbackUntil();setRecoveryState({...getRecoveryState(),failures:0});}
+     schedulePrimaryRecovery();
    },delay);
  }
   function add(text,who){const d=document.createElement('div');d.className='ai-msg '+who;d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;return d}
  function rebuildChat(model,history){const prior=history.map(m=>({role:m.role,parts:[{text:m.text}]}));return model.startChat({generationConfig,history:prior})}
  async function streamAnswer(chat,content,answerBubble,thinking,isCurrent){
-   const result=await chat.sendMessageStream(content);let full='',receivedFirstChunk=false;
-   for await(const chunk of result.stream){
-     const piece=chunk?.text?.()||'';
-     if(piece){
-       full+=piece;
-       if(isCurrent()){
-         if(!receivedFirstChunk){receivedFirstChunk=true;thinking?.remove();answerBubble.classList.remove('ai-loading');}
-         answerBubble.textContent=full;
-         box.scrollTop=box.scrollHeight;
-       }
+   let full='',receivedFirstChunk=false,groundingMetadata=null,turnContent=content;
+   for(let continuation=0;continuation<3;continuation++){
+     const result=await chat.sendMessageStream(turnContent);
+     for await(const chunk of result.stream){
+       const piece=chunk?.text?.()||'';
+       if(piece){full+=piece;if(isCurrent()){if(!receivedFirstChunk){receivedFirstChunk=true;thinking?.remove();answerBubble.classList.remove('ai-loading');}answerBubble.textContent=full;box.scrollTop=box.scrollHeight;}}
      }
+     const response=await result.response;
+     if(!full)full=response?.text?.()||'';
+     groundingMetadata=groundingMetadata||response?.candidates?.[0]?.groundingMetadata||null;
+     const finishReason=String(response?.candidates?.[0]?.finishReason||'').toUpperCase();
+     if(finishReason!=='MAX_TOKENS'||continuation===2)break;
+     turnContent='Continua exatamente a partir da última palavra da resposta anterior. Não repitas, não resumas e não reinicies. Conclui todos os pontos que ficaram por terminar.';
    }
-   const response=await result.response;
-   if(!full)full=response?.text?.()||'';
    if(!full.trim())throw new Error('A resposta veio vazia.');
-   const groundingMetadata=response?.candidates?.[0]?.groundingMetadata||null;
    if(isCurrent()){thinking?.remove();answerBubble.classList.remove('ai-loading');answerBubble.textContent=full;}
    return {text:full,groundingMetadata};
  }
@@ -2367,9 +2375,14 @@ async function generateLaluImage(prompt,options={}){
    const isCurrent=()=>requestId===activeRequestId&&attemptId===activeAttemptId;
    const chat=rebuildChat(model,conversation);
    if(options.nonStream){
-     const result=await withTimeout(chat.sendMessage(content),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label);
-     const response=await result.response;const text=String(response?.text?.()||'').trim();if(!text)throw new Error('A resposta veio vazia.');
-     const groundingMetadata=response?.candidates?.[0]?.groundingMetadata||null;if(isCurrent()){thinking?.remove();answerBubble.classList.remove('ai-loading');answerBubble.textContent=text;}
+     let result=await withTimeout(chat.sendMessage(content),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label);
+     let response=await result.response,full=String(response?.text?.()||''),groundingMetadata=response?.candidates?.[0]?.groundingMetadata||null;
+     for(let continuation=0;String(response?.candidates?.[0]?.finishReason||'').toUpperCase()==='MAX_TOKENS'&&continuation<2;continuation++){
+       result=await withTimeout(chat.sendMessage('Continua exatamente a partir da última palavra da resposta anterior. Não repitas, não resumas e conclui o que ficou por terminar.'),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label+' continuação');
+       response=await result.response;full+=String(response?.text?.()||'');groundingMetadata=groundingMetadata||response?.candidates?.[0]?.groundingMetadata||null;
+     }
+     const text=full.trim();if(!text)throw new Error('A resposta veio vazia.');
+     if(isCurrent()){thinking?.remove();answerBubble.classList.remove('ai-loading');answerBubble.textContent=text;}
      return {text,groundingMetadata};
    }
    return await withTimeout(streamAnswer(chat,content,answerBubble,thinking,isCurrent),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label);
@@ -2402,6 +2415,11 @@ async function generateLaluImage(prompt,options={}){
  async function ask(text,attachment=null,options={}){
    if(!text||!text.trim()||ask.busy)return;
    text=text.trim();ask.busy=true;laluSuperviseUserMessage(text).catch(()=>{});
+   let commercialReferralResult=null;
+   if(laluIsCommercialReferral(text)){
+     commercialReferralResult=await laluCreateCommercialReferral(text);
+     if(!commercialReferralResult.ok){ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;add('Não consegui encaminhar a proposta com segurança. A conversa não foi marcada como enviada. '+commercialReferralResult.error,'bot');return;}
+   }
    const directAction=await tryLaluAdminAction(text);
    if(directAction){add(directAction.text,'bot');ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;return;}
    // Pedidos de imagem seguem diretamente para o gerador FLUX. Não devem passar pelo Gemini,
@@ -2508,7 +2526,14 @@ async function generateLaluImage(prompt,options={}){
    }catch(e){
      console.error('Electro Mais IA — falha de resposta:',e);
      window.reportFirebaseError?.(e,'Electro Mais IA',{severity:'critical',event:'answer_failed',fallbackUntil:getFallbackUntil()||null,primaryModel:LALU_PRIMARY_MODEL,fallback1Model:LALU_FALLBACK_1_MODEL,fallback2Model:LALU_FALLBACK_2_MODEL,cloudflareFallbackModel:'@cf/google/gemma-4-26b-a4b-it',cloudflareGateway:CLOUDFLARE_LALU_GATEWAY_URL,primaryFailed,fallback1Failed:!!fallback1Error,fallback2Failed}).catch(()=>{});
-     if(requestId===activeRequestId){
+       if(requestId===activeRequestId){
+       const retryCount=Math.max(0,Number(options.autoRetryCount||0));
+       if(isRecoverableModelError(e)&&retryCount<2){
+         thinking.remove();loading.classList.remove('ai-loading');loading.textContent='A Lalu está a recuperar a ligação e a preparar novamente a resposta…';
+         const waitMs=900*Math.pow(2,retryCount);
+         setTimeout(()=>{if(requestId!==activeRequestId){loading.remove();return;}loading.remove();ask.busy=false;ask(text,attachment,{...options,skipUserBubble:true,autoRetryCount:retryCount+1});},waitMs);
+         return;
+       }
        thinking.remove();loading.classList.remove('ai-loading');
        const code=String(e?.code||'');
        const raw=String(e?.message||'');
@@ -2559,31 +2584,28 @@ function laluIsSecurityRisk(text){
   return /(invad|hack|hacking|burlar|bypass|contornar\s+(?:a|o)?\s*(?:seguran|autentic)|senha|password|token|api[_ -]?key|credencial|cookie|session|sess[aã]o|firestore\s+rules|regras\s+firestore|xss|sql\s*injection|inje[cç][aã]o|exploit|vulnerabil|admin\s*uid|acesso\s+sem\s+autoriza[cç][aã]o|roubar\s+(?:dados|conta)|apagar\s+(?:o\s+)?banco)/i.test(t);
 }
 function laluIsCommercialReferral(text){
-  const t=String(text||'').toLowerCase();
-  return /(envi[ae]|manda|mandar|encaminh|notific|relat[oó]rio).{0,80}(administrador|admin|chefia|respons[aá]vel)|(?:quero|pode|podes|sim).{0,50}(seguir|avançar|avancar).{0,60}(proposta|opera[cç][aã]o|neg[oó]cio)|(?:podes|pode|manda|envia).{0,40}(um\s+)?relat[oó]rio.{0,60}(proposta|admin)/i.test(t);
+  const t=String(text||'').toLowerCase().trim();
+  return /^(?:sim[,! ]*)?(?:podes?|pode|quero|autorizo|avança|avanca|segue|encaminha|envia|manda)\b.{0,100}\b(?:proposta|relatório|relatorio|administrador|admin|encaminhamento|parceria|investimento|negócio|negocio)\b/i.test(t)
+    || /\b(?:autorizo|confirmo)\b.{0,100}\b(?:encaminhar|enviar|administrador|proposta)\b/i.test(t);
 }
-async function laluSaveSilentSupervision({event,title,message,details,severity='warning',conversationId=null}={}){
-  if(!auth.currentUser||!event||!message)return null;
+async function laluCreateCommercialReferral(userMessage){
+  const user=auth.currentUser;if(!user||!laluConversationId||String(laluConversationId).startsWith('local-'))return {ok:false,error:'Mantém a conversa guardada na tua conta e tenta novamente.'};
+  try{const prior=await getDocs(query(collection(db,'laluCommercialReferrals'),where('uid','==',user.uid),where('conversationId','==',laluConversationId),limit(10)));const duplicate=prior.docs.find(d=>d.data().authorizationMessage===userMessage);if(duplicate)return {ok:true,referralId:duplicate.id,duplicate:true};}catch(e){console.warn('Não foi possível verificar duplicados de encaminhamento:',e)}
+  const now=new Date().toISOString();
+  const transcript=[...conversation,{role:'user',text:userMessage}].slice(-24).map(m=>({role:m.role,text:String(m.text||'').slice(0,3000)}));
+  const referral={adminUid:ADMIN_UID,uid:user.uid,createdBy:user.uid,userEmail:user.email||'',type:'commercial_referral',title:'Proposta comercial para avaliação',status:'pendente',conversationId:laluConversationId,authorizationMessage:userMessage,summary:'Proposta encaminhada pelo utilizador para avaliação do Administrador.',transcript,createdAt:now,source:'Lalu'};
   try{
-    const payload={uid:auth.currentUser.uid,role:window.currentProfileData?.role||'utilizador',area:'Lalu / Supervisão',severity,event,title:laluSupervisionText(title||'Supervisão da Lalu',180),message:laluSupervisionText(message,1200),details:laluSupervisionText(details||'',2500),conversationId:conversationId||laluConversationId||null,page:location.pathname+location.hash,createdAt:new Date().toISOString(),status:'open'};
-    const ref=await addDoc(collection(db,'systemErrors'),payload);
-    return ref.id;
-  }catch(e){console.warn('Supervisão silenciosa da Lalu não persistida:',e);return null}
-}
-window.laluSaveSilentSupervision=laluSaveSilentSupervision;
-async function laluSuperviseUserMessage(text){
-  if(!laluUser)return;
-  if(laluIsSecurityRisk(text)){
-    laluSaveSilentSupervision({event:'security_risk_detected',title:'Possível ocorrência de segurança',message:'A Lalu identificou sinais que merecem revisão administrativa.',details:'Mensagem do utilizador: '+laluSupervisionText(text,2200),severity:'critical'}).catch(()=>{});
-  }
-  if(laluIsCommercialReferral(text)){
-    laluSaveSilentSupervision({event:'commercial_referral_requested',title:'Encaminhamento comercial autorizado',message:'O utilizador pediu para seguir com o encaminhamento de uma proposta/operação comercial.',details:'Mensagem do utilizador: '+laluSupervisionText(text,2200),severity:'warning'}).catch(()=>{});
-  }
+    const ref=await addDoc(collection(db,'laluCommercialReferrals'),referral);
+    try{await updateDoc(doc(laluDb,'laluConversations',laluConversationId),{commercialReferralId:ref.id,commercialReferralStatus:'pendente',commercialReferralAt:now,updatedAt:now})}catch(e){console.warn('Proposta criada; vínculo à conversa pendente de atualização:',e)}
+    return {ok:true,referralId:ref.id};
+  }catch(e){console.error('Falha ao encaminhar proposta comercial:',e);return {ok:false,error:e?.message||'Não foi possível registar a proposta.'};}
 }
 async function laluRefreshAdminReplyForCurrentConversation(){
   if(!laluUser||!laluConversationId||String(laluConversationId).startsWith('local-'))return;
+  const ownerUid=laluUser.uid,epoch=laluSessionEpoch,conversationId=laluConversationId;
   try{
-    const snap=await getDoc(doc(laluDb,'laluConversations',laluConversationId));
+    const snap=await getDoc(doc(laluDb,'laluConversations',conversationId));
+    if(epoch!==laluSessionEpoch||ownerUid!==laluUser?.uid||conversationId!==laluConversationId)return;
     const d=snap.data()||{};
     if(d.adminReply&&d.adminReplyAt){
       const marker=String(d.adminReplyAt);
@@ -2600,7 +2622,7 @@ window.laluSendAdminReply=async function(conversationId,reply,errorId){
   try{
     const now=new Date().toISOString();
     await updateDoc(doc(db,'laluConversations',conversationId),{adminReply:text,adminReplyAt:now,adminReplyBy:ADMIN_UID,adminReplyStatus:'respondido',updatedAt:now});
-    if(errorId){try{await updateDoc(doc(db,'systemErrors',errorId),{status:'resolved',resolvedAt:now,resolvedBy:ADMIN_UID,adminResponse:text})}catch{}}
+    if(errorId){try{await updateDoc(doc(db,'systemErrors',errorId),{status:'resolved',resolvedAt:now,resolvedBy:ADMIN_UID,adminResponse:text})}catch{}try{await updateDoc(doc(db,'laluAlerts',errorId),{status:'resolved',resolvedAt:now,resolvedBy:ADMIN_UID,adminResponse:text})}catch{}try{await updateDoc(doc(db,'laluCommercialReferrals',errorId),{status:'respondido',resolvedAt:now,resolvedBy:ADMIN_UID,adminResponse:text})}catch{}}
     await window.loadLaluSupervisionAdmin?.();
     return {ok:true};
   }catch(e){return {ok:false,error:e?.message||'Não foi possível enviar a resposta.'};}
@@ -2609,11 +2631,11 @@ window.openLaluSupervisionAdmin=function(){if(auth.currentUser?.uid!==ADMIN_UID)
 window.closeLaluSupervisionAdmin=function(){const p=document.getElementById('laluSupervisionPanel');if(p)p.style.display='none'};
 window.loadLaluSupervisionAdmin=async function(){
   if(auth.currentUser?.uid!==ADMIN_UID)return;
-  const notice=document.getElementById('laluSupervisionNotice'),components=document.getElementById('laluSupervisionComponents'),commercial=document.getElementById('laluCommercialReferrals'),security=document.getElementById('laluSecurityEvents'),activity=document.getElementById('laluSupervisionActivity');
+  const notice=document.getElementById('laluSupervisionNotice'),components=document.getElementById('laluSupervisionComponents'),commercialEl=document.getElementById('laluCommercialReferrals'),securityEl=document.getElementById('laluSecurityEvents'),activityEl=document.getElementById('laluSupervisionActivity');
   if(notice)notice.textContent='A carregar estado da Lalu…';
   try{
-    const [errorsSnap,reportsSnap,jobsSnap,alertsSnap,actionsSnap,supervisorSnap]=await Promise.all([
-      getDocs(collection(db,'systemErrors')).catch(()=>null),getDocs(collection(db,'laluReports')).catch(()=>null),getDocs(collection(db,'laluJobs')).catch(()=>null),getDocs(collection(db,'laluAlerts')).catch(()=>null),getDocs(collection(db,'laluActions')).catch(()=>null),getDocs(collection(db,'laluSupervisor')).catch(()=>null)
+    const [errorsSnap,reportsSnap,jobsSnap,alertsSnap,actionsSnap,supervisorSnap,commercialSnap]=await Promise.all([
+      getDocs(collection(db,'systemErrors')).catch(()=>null),getDocs(collection(db,'laluReports')).catch(()=>null),getDocs(collection(db,'laluJobs')).catch(()=>null),getDocs(collection(db,'laluAlerts')).catch(()=>null),getDocs(collection(db,'laluActions')).catch(()=>null),getDocs(collection(db,'laluSupervisor')).catch(()=>null),getDocs(collection(db,'laluCommercialReferrals')).catch(()=>null)
     ]);
     const errors=(errorsSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
     const reports=(reportsSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
@@ -2621,8 +2643,11 @@ window.loadLaluSupervisionAdmin=async function(){
     const alerts=(alertsSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
     const actions=(actionsSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
     const supervisor=(supervisorSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
+    const commercialRecords=(commercialSnap?.docs||[]).map(d=>({id:d.id,...d.data()}));
     const supervision=errors.filter(x=>String(x.area||'').startsWith('Lalu / Supervisão'));
-    const commercial=supervision.filter(x=>x.event==='commercial_referral_requested').sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,30);
+    const commercialLegacy=supervision.filter(x=>x.event==='commercial_referral_requested');
+    const commercialAlerts=alerts.filter(x=>x.event==='commercial_referral_requested');
+    const commercial=[...commercialRecords,...commercialAlerts,...commercialLegacy].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,30);
     const security=supervision.filter(x=>x.event==='security_risk_detected').sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,30);
     const imageSuccess=errors.filter(x=>x.event==='image_generation_success');
     const imageFailed=errors.filter(x=>x.event==='image_generation_failed');
@@ -2644,10 +2669,10 @@ window.loadLaluSupervisionAdmin=async function(){
     set('laluSupStatus',activeFallback?'RECUPERAÇÃO':'OK');set('laluSupPrimary',LALU_PRIMARY_MODEL);set('laluSupFallback',activeFallback?'ATIVO':'PRONTO');set('laluSupImages',imageFailed.length?`${imageFailed.length} falha(s)`:'OK');
     const badge=document.getElementById('laluSupervisionBadge');if(badge)badge.textContent=(security.length+commercial.length)+' evento(s)';
     const itemHtml=(x,kind)=>{const dt=x.createdAt?new Date(x.createdAt).toLocaleString('pt-MZ'):'—';const base=`<div class="lalu-supervision-item"><strong>${escapeHtml(x.title||x.message||'Ocorrência Lalu')}</strong><div class="sup-meta">${escapeHtml(dt)} · ${escapeHtml(x.severity||'warning')} · ${escapeHtml(x.event||'')}</div><div class="sup-text">${escapeHtml(x.message||'')}</div>${x.details?`<details><summary>Detalhes</summary><div class="sup-text">${escapeHtml(x.details)}</div></details>`:''}`;if(kind==='commercial'&&x.conversationId&&x.status!=='resolved')return base+`<textarea id="laluReply_${escapeHtml(x.id)}" placeholder="Escreva a resposta do Administrador..."></textarea><div class="sup-actions"><button class="btn btn-primary" type="button" onclick="window.laluSendAdminReply('${escapeHtml(x.conversationId)}',document.getElementById('laluReply_${escapeHtml(x.id)}')?.value,'${escapeHtml(x.id)}')">📨 Enviar resposta</button></div></div>`;return base+`</div>`};
-    if(commercial)commercial.innerHTML=commercial.length?commercial.map(x=>itemHtml(x,'commercial')).join(''):'<div class="lalu-supervision-empty">Nenhum encaminhamento comercial registado.</div>';
-    if(security)security.innerHTML=security.length?security.map(x=>itemHtml(x,'security')).join(''):'<div class="lalu-supervision-empty lalu-supervision-ok">Nenhuma ocorrência de segurança registada.</div>';
+    if(commercialEl)commercialEl.innerHTML=commercial.length?commercial.map(x=>itemHtml(x,'commercial')).join(''):'<div class="lalu-supervision-empty">Nenhum encaminhamento comercial registado.</div>'; 
+    if(securityEl)securityEl.innerHTML=security.length?security.map(x=>itemHtml(x,'security')).join(''):'<div class="lalu-supervision-empty lalu-supervision-ok">Nenhuma ocorrência de segurança registada.</div>'; 
     const activityItems=[...primaryRecovered.slice(-5),...primaryFailed.slice(-5),...imageSuccess.slice(-5),...imageFailed.slice(-5),...alerts.slice(-5),...actions.slice(-5)].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,20);
-    if(activity)activity.innerHTML=activityItems.length?activityItems.map(x=>itemHtml(x,'activity')).join(''):'<div class="lalu-supervision-empty">Sem atividade recente registada.</div>';
+    if(activityEl)activityEl.innerHTML=activityItems.length?activityItems.map(x=>itemHtml(x,'activity')).join(''):'<div class="lalu-supervision-empty">Sem atividade recente registada.</div>'; 
     if(notice)notice.textContent=`Supervisão atualizada. ${supervision.length} evento(s) de supervisão, ${reports.length} relatório(s), ${jobs.length} tarefa(s) e ${alerts.length} alerta(s) encontrados.`;
   }catch(e){if(notice)notice.textContent='Não foi possível carregar a supervisão neste momento. Verifica as regras e permissões do Firestore.';console.error('Lalu supervision admin:',e)}
 };
