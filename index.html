@@ -2244,8 +2244,18 @@ async function generateLaluImage(prompt,options={}){
    const thinking=document.createElement('div');thinking.className='ai-image-thinking';thinking.textContent='🖼️ A Lalu está a criar a imagem…';box.appendChild(thinking);box.scrollTop=box.scrollHeight;
    const started=performance.now();
    try{
-     const res=await fetch(endpoint.replace(/\/$/,''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,model:LALU_IMAGE_MODEL})});
-     const raw=await res.text();let data=null;try{data=JSON.parse(raw)}catch{}
+     const imagePrompt=String(prompt||'').trim();
+     if(!imagePrompt)throw Object.assign(new Error('Descreve a imagem que pretendes gerar.'),{code:'lalu/image-prompt-required'});
+     const imageEndpoint=endpoint.replace(/\/$/,'')+'/image';
+     const controller=new AbortController();
+     const imageTimeout=Math.max(15000,Math.min(90000,Number(options.timeoutMs||60000)));
+     const imageTimer=setTimeout(()=>controller.abort(),imageTimeout);
+     let res,raw='';
+     try{
+       res=await fetch(imageEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:imagePrompt,model:LALU_IMAGE_MODEL}),signal:controller.signal});
+       raw=await res.text();
+     }finally{clearTimeout(imageTimer)}
+     let data=null;try{data=JSON.parse(raw)}catch{}
      if(!res.ok){const err=new Error(data?.error||`Servidor de imagens respondeu ${res.status}.`);err.status=res.status;err.responseBody=raw.slice(0,1200);throw err}
      const dataUri=imageDataUriFromBase64(data?.dataURI||data?.image||data?.result?.image);if(!dataUri)throw new Error('O gerador não devolveu uma imagem válida.');
      const source=makeImageSource(dataUri);laluGeneratedImageCurrent=source;thinking.remove();
@@ -2357,12 +2367,12 @@ async function generateLaluImage(prompt,options={}){
    const isCurrent=()=>requestId===activeRequestId&&attemptId===activeAttemptId;
    const chat=rebuildChat(model,conversation);
    if(options.nonStream){
-     const result=await withTimeout(chat.sendMessage(content),timeoutMs,label);
+     const result=await withTimeout(chat.sendMessage(content),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label);
      const response=await result.response;const text=String(response?.text?.()||'').trim();if(!text)throw new Error('A resposta veio vazia.');
      const groundingMetadata=response?.candidates?.[0]?.groundingMetadata||null;if(isCurrent()){thinking?.remove();answerBubble.classList.remove('ai-loading');answerBubble.textContent=text;}
      return {text,groundingMetadata};
    }
-   return await withTimeout(streamAnswer(chat,content,answerBubble,thinking,isCurrent),timeoutMs,label);
+   return await withTimeout(streamAnswer(chat,content,answerBubble,thinking,isCurrent),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label);
  }
  async function getAdminContext(){if(!isAdminMode)return null;try{const diagnostic=await window.getLaluAdminDiagnosticContext?.();const system=await window.getLaluAdminSystemSnapshot?.();return {diagnostic,system}}catch(e){return null}}
  async function askAdminAction(kind){
