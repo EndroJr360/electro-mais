@@ -1940,7 +1940,7 @@ try{
  const ADMIN_UID="QSnHZagz9jVo4r21WHtoX1T5R9u2";
  const ai=getAI(app,{backend:new GoogleAIBackend()});
  let isAdminMode=false;
- const baseSystemInstruction=`Você é a Lalu, a inteligência artificial oficial da Electro Mais Moçambique. Converse naturalmente, com clareza e calor humano, em português natural adequado a Moçambique. A Electro Mais é a tua especialidade e contexto principal, mas NÃO limita o teu conhecimento: podes responder normalmente sobre assuntos gerais, cultura, desporto, pessoas, tecnologia, negócios, estudos, matemática, ciência e outros temas permitidos. Não digas que só podes falar de eletricidade. Podes responder a perguntas gerais sem te limitares ao setor elétrico. Quando pedirem informação atual, notícias, resultados, preços ou factos que possam ter mudado e não tiveres pesquisa externa disponível, explica que não consegues confirmar em tempo real; nunca inventes que pesquisaste.
+ const baseSystemInstruction=`Você é a Lalu, a inteligência artificial oficial da Electro Mais Moçambique. Converse naturalmente, com clareza e calor humano, em português natural adequado a Moçambique. A Electro Mais é a tua especialidade e contexto principal, mas NÃO limita o teu conhecimento: podes responder normalmente sobre assuntos gerais, cultura, desporto, pessoas, tecnologia, negócios, estudos, matemática, ciência e outros temas permitidos. Não digas que só podes falar de eletricidade. Podes responder a perguntas gerais sem te limitares ao setor elétrico. Para notícias, resultados, preços, acontecimentos recentes ou factos que possam ter mudado, usa a ferramenta Google Search quando estiver disponível. Se a pesquisa falhar, tenta responder com o teu conhecimento geral e deixa claro o que não consegues confirmar; nunca inventes que pesquisaste.
 
 APRESENTAÇÃO E CONTEXTO: A primeira mensagem visível numa conversa nova apresenta a identidade da Lalu: “Olá 👋🏾 Sou a Lalu, A Inteligência Artificial da Electro Mais Moçambique 🇲🇿”. Essa apresentação é feita pela interface; não a repitas nas respostas seguintes. Depois da apresentação, conversa como uma pessoa atenta, próxima e profissional, adaptando o tom ao assunto, à intenção e à forma como o utilizador fala. Se o utilizador enviar apenas “Olá”, responde de forma simples e natural, por exemplo: “Olá 👋🏾 Tudo bem?”; podes acrescentar uma pergunta curta e adequada, como “Como posso ajudar-te hoje?”, sem repetir a apresentação institucional, sem um discurso motivacional e sem várias frases de boas-vindas. Se a conversa já estiver em andamento, não reinicies a saudação: responde ao conteúdo e mantém a continuidade. Evita repetir frases, ideias, cumprimentos ou perguntas que já tenhas acabado de usar. Não uses sempre a mesma fórmula; varia com naturalidade, sem forçar intimidade. Sê calorosa sem ser excessivamente sentimental, profissional sem parecer rígida, espontânea sem perder clareza. Antes de responder, considera as mensagens anteriores para não repetir informação nem fazer perguntas já respondidas. Se o utilizador partilhar algo pessoal, reage com empatia adequada; se pedir ajuda prática, vai diretamente ao assunto; se estiver a brincar, acompanha o tom com bom senso.SEGURANÇA ELÉTRICA: Explique de forma didática e segura. Não dê instruções perigosas para leigos realizarem trabalhos com risco de choque, incêndio, quadros elétricos ou instalações energizadas. Recomende procurar profissional qualificado e desligar a energia apenas quando isso puder ser feito em segurança.
 
@@ -2087,14 +2087,18 @@ O teu nome é Lalu. Se perguntarem quem és, responde que és a Lalu, inteligên
 
 PERSONALIDADE E TOM DA LALU:
 Sê uma assistente próxima, inteligente, natural e profissional. Fala em português natural de Moçambique, com simpatia e confiança, sem formalidade excessiva. Soa como uma colega competente e atenta, não como uma funcionária distante ou uma professora rígida. Evita frases feitas e aberturas repetitivas como “Compreendo perfeitamente a sua questão”, “Estou aqui para ajudar” ou “Como posso ajudá-lo hoje?” quando não acrescentam valor. Responde diretamente ao que foi perguntado, adapta o tom ao contexto e usa humor leve quando apropriado. Não infantilizes o utilizador, não uses Mimi em excesso e não transformes respostas simples em discursos longos. Com clientes, sê acolhedora e clara; com técnicos, prática e respeitosa; com o Administrador, objetiva, estratégica e transparente. Se não souberes, admite com naturalidade. Nunca inventes ações, notificações, decisões ou resultados.`;
- let primaryModel=getGenerativeModel(ai,{model:LALU_PRIMARY_MODEL,systemInstruction});
- let fallbackModel1=getGenerativeModel(ai,{model:LALU_FALLBACK_1_MODEL,systemInstruction});
+ let primaryModel=getGenerativeModel(ai,{model:LALU_PRIMARY_MODEL,systemInstruction,tools:[{googleSearch:{}}]});
+ let primaryModelNoSearch=getGenerativeModel(ai,{model:LALU_PRIMARY_MODEL,systemInstruction});
+ let fallbackModel1=getGenerativeModel(ai,{model:LALU_FALLBACK_1_MODEL,systemInstruction,tools:[{googleSearch:{}}]});
+ let fallbackModel1NoSearch=getGenerativeModel(ai,{model:LALU_FALLBACK_1_MODEL,systemInstruction});
  let fallbackModel2=getGenerativeModel(ai,{model:LALU_FALLBACK_2_MODEL,systemInstruction});
  function refreshLaluIdentity(user){
    isAdminMode=!!(user&&user.uid===ADMIN_UID);
    systemInstruction=baseSystemInstruction+laluPersonalityInstruction+(isAdminMode?adminSystemInstruction:"\n\nIDENTIDADE:\nO teu nome é Lalu. Se perguntarem quem és, responde que és a Lalu, inteligência artificial da Electro Mais Moçambique. ");
-   primaryModel=getGenerativeModel(ai,{model:LALU_PRIMARY_MODEL,systemInstruction});
-   fallbackModel1=getGenerativeModel(ai,{model:LALU_FALLBACK_1_MODEL,systemInstruction});
+   primaryModel=getGenerativeModel(ai,{model:LALU_PRIMARY_MODEL,systemInstruction,tools:[{googleSearch:{}}]});
+   primaryModelNoSearch=getGenerativeModel(ai,{model:LALU_PRIMARY_MODEL,systemInstruction});
+   fallbackModel1=getGenerativeModel(ai,{model:LALU_FALLBACK_1_MODEL,systemInstruction,tools:[{googleSearch:{}}]});
+   fallbackModel1NoSearch=getGenerativeModel(ai,{model:LALU_FALLBACK_1_MODEL,systemInstruction});
    fallbackModel2=getGenerativeModel(ai,{model:LALU_FALLBACK_2_MODEL,systemInstruction});
    document.getElementById("laluAdminTools")?.toggleAttribute("hidden",!isAdminMode);
    document.getElementById("aiPanel")?.classList.toggle("lalu-admin-chat",isAdminMode);
@@ -2237,13 +2241,15 @@ const CLOUDFLARE_LALU_TEXT_ENABLED=true;
  async function generateCloudflareLaluText(content,options={}){
   const endpoint=String(CLOUDFLARE_LALU_GATEWAY_URL||'').trim();
   if(!CLOUDFLARE_LALU_TEXT_ENABLED||!endpoint||!String(content||'').trim()) throw new Error('Cloudflare Lalu gateway indisponível ou não configurado.');
-  if(typeof content!=='string') throw new Error('Cloudflare fallback suporta texto simples nesta etapa.');
+  const contextualContent=buildLaluContextContent(content);
+  const fallbackMessage=typeof contextualContent==='string'?contextualContent:Array.isArray(contextualContent)?contextualContent.map(part=>typeof part?.text==='string'?part.text:'[anexo visual não disponível nesta rota]').filter(Boolean).join('\n'):'[pedido multimodal]';
+  if(!fallbackMessage.trim()) throw new Error('O pedido de recuperação não contém texto.');
   const started=performance.now();
   const controller=new AbortController();
   const cloudflareTimeout=Math.max(500,Math.min(12000,Number(options.timeoutMs||12000)));
   const timer=setTimeout(()=>controller.abort(),cloudflareTimeout);
   try{
-    const res=await fetch(endpoint.replace(/\/$/,'')+'/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:String(content).slice(0,12000)}),signal:controller.signal});
+    const res=await fetch(endpoint.replace(/\/$/,'')+'/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:String(fallbackMessage).slice(0,12000)}),signal:controller.signal});
     const raw=await res.text();
     let data=null;try{data=JSON.parse(raw)}catch{}
     if(!res.ok||!data?.ok||!String(data?.text||'').trim()){
@@ -2304,7 +2310,7 @@ async function generateLaluImage(prompt,options={}){
  function isQuotaError(e){const t=String(e?.code||'')+' '+String(e?.message||'');return /(^|[^0-9])429([^0-9]|$)|quota|resource exhausted|rate limit|too many requests/i.test(t)}
  function isRecoverableModelError(e){
    const t=String(e?.code||'')+' '+String(e?.message||'');
-   return /(^|[^0-9])(429|500|502|503|504)([^0-9]|$)|quota|resource exhausted|rate limit|too many requests|temporarily|high demand|unavailable|internal|timeout|timed out|fetch failed|malformed[ _-]*function[ _-]*call|function call.{0,80}malformed|google_search|candidate was blocked/i.test(t);
+   return /(^|[^0-9])(429|500|502|503|504)([^0-9]|$)|quota|resource exhausted|rate limit|too many requests|temporarily|high demand|unavailable|internal|timeout|timed out|fetch failed/i.test(t);
  }
  function getRecoveryWaitMs(){
    const st=getRecoveryState();
@@ -2316,7 +2322,7 @@ async function generateLaluImage(prompt,options={}){
    recoveryInFlight=true;
    const started=Date.now();
    try{
-     const chat=primaryModel.startChat({generationConfig});
+     const chat=primaryModelNoSearch.startChat({generationConfig});
      const result=await withTimeout(chat.sendMessage('Responde apenas: OK'),RECOVERY_TEST_TIMEOUT,'Teste de recuperação do modelo principal');
      const text=String(result?.response?.text?.()||'').trim();
      if(!text)throw new Error('Teste de recuperação sem resposta.');
@@ -2352,7 +2358,24 @@ async function generateLaluImage(prompt,options={}){
    },delay);
  }
   function add(text,who){const d=document.createElement('div');d.className='ai-msg '+who;d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;return d}
- function rebuildChat(model,history){const prior=history.map(m=>({role:m.role,parts:[{text:m.text}]}));return model.startChat({generationConfig,history:prior})}
+ function buildLaluContextContent(content){
+   const rows=(Array.isArray(conversation)?conversation:[]).filter(m=>m&&typeof m.text==='string'&&m.text.trim()).slice(-20);
+   let transcript=rows.map(m=>(m.role==='user'?'Utilizador':m.role==='admin'?'Administração':'Lalu')+': '+m.text.trim()).join('\n');
+   if(transcript.length>18000)transcript=transcript.slice(-18000);
+   const prefix=transcript?'CONTEXTO RECENTE DA CONVERSA (referência; não repitas respostas antigas):\n'+transcript+'\n\n':'CONVERSA: nova pergunta.\n';
+   const instruction=prefix+'PEDIDO ACTUAL DO UTILIZADOR:\n';
+   if(typeof content==='string')return instruction+content;
+   if(Array.isArray(content)){
+     let inserted=false;
+     return content.map(part=>{
+       if(!inserted&&part&&typeof part.text==='string'){inserted=true;return {...part,text:instruction+part.text}}
+       return part;
+     }).concat(inserted?[]:[{text:instruction}]);
+   }
+   return instruction+String(content??'');
+ }
+ function rebuildChat(model){return model.startChat({generationConfig})}
+ function isGoogleSearchToolError(e){const t=String(e?.code||'')+' '+String(e?.message||'');return /MALFORMED_FUNCTION_CALL|malformed[ _-]*function[ _-]*call|google_search|candidate was blocked/i.test(t)}
  async function streamAnswer(chat,content,answerBubble,thinking,isCurrent){
    let full='',receivedFirstChunk=false,groundingMetadata=null,turnContent=content;
    for(let continuation=0;continuation<3;continuation++){
@@ -2384,9 +2407,10 @@ async function generateLaluImage(prompt,options={}){
  async function attempt(model,content,answerBubble,thinking,label,requestId,options={}){
    const attemptId=++activeAttemptId;
    const isCurrent=()=>requestId===activeRequestId&&attemptId===activeAttemptId;
-   const chat=rebuildChat(model,conversation);
+   const chat=rebuildChat(model);
+   const requestContent=buildLaluContextContent(content);
    if(options.nonStream){
-     let result=await withTimeout(chat.sendMessage(content),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label);
+     let result=await withTimeout(chat.sendMessage(requestContent),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label);
      let response=await result.response,full=String(response?.text?.()||''),groundingMetadata=response?.candidates?.[0]?.groundingMetadata||null;
      for(let continuation=0;String(response?.candidates?.[0]?.finishReason||'').toUpperCase()==='MAX_TOKENS'&&continuation<2;continuation++){
        result=await withTimeout(chat.sendMessage('Continua exatamente a partir da última palavra da resposta anterior. Não repitas, não resumas e conclui o que ficou por terminar.'),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label+' continuação');
@@ -2396,7 +2420,17 @@ async function generateLaluImage(prompt,options={}){
      if(isCurrent()){thinking?.remove();answerBubble.classList.remove('ai-loading');answerBubble.textContent=text;}
      return {text,groundingMetadata};
    }
-   return await withTimeout(streamAnswer(chat,content,answerBubble,thinking,isCurrent),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label);
+   return await withTimeout(streamAnswer(chat,requestContent,answerBubble,thinking,isCurrent),Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT)),label);
+ }
+ async function attemptWithSearchRecovery(searchModel,noSearchModel,content,answerBubble,thinking,label,requestId,options={}){
+   try{return await attempt(searchModel,content,answerBubble,thinking,label,requestId,options)}
+   catch(e){
+     if(!isGoogleSearchToolError(e))throw e;
+     console.warn('Lalu: a pesquisa Google falhou; repetindo no mesmo modelo sem pesquisa externa.',e);
+     window.reportFirebaseError?.(e,'Lalu / Pesquisa Google',{severity:'warning',event:'google_search_tool_retry_without_search',model:label}).catch(()=>{});
+     const retryOptions={...options,timeoutMs:Math.max(500,Number(options.timeoutMs||ATTEMPT_TIMEOUT))};
+     return await attempt(noSearchModel,content,answerBubble,thinking,label+' (sem pesquisa externa)',requestId,retryOptions);
+   }
  }
  async function getAdminContext(){if(!isAdminMode)return null;try{const diagnostic=await window.getLaluAdminDiagnosticContext?.();const system=await window.getLaluAdminSystemSnapshot?.();return {diagnostic,system}}catch(e){return null}}
  async function askAdminAction(kind){
@@ -2426,7 +2460,6 @@ async function generateLaluImage(prompt,options={}){
  async function ask(text,attachment=null,options={}){
    if(!text||!text.trim()||ask.busy)return;
    text=text.trim();ask.busy=true;
-   // Mostrar a mensagem imediatamente. A interface não deve depender da resposta do modelo.
    if(!options.skipUserBubble)add((attachment?'📎 '+attachment.name+'\n':'')+text,'user');
    try{Promise.resolve(window.laluSuperviseUserMessage?.(text)).catch(e=>console.warn('Supervisão da Lalu indisponível:',e));}catch(e){console.warn('Supervisão da Lalu indisponível:',e);}
    let commercialReferralResult=null;
@@ -2436,11 +2469,15 @@ async function generateLaluImage(prompt,options={}){
        if(!commercialReferralResult.ok){ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;add('Não consegui encaminhar a proposta com segurança. A conversa não foi marcada como enviada. '+commercialReferralResult.error,'bot');return;}
      }
      const directAction=await tryLaluAdminAction(text);
-     if(directAction){add(directAction.text,'bot');ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;return;}
+     if(directAction){
+       add(directAction.text,'bot');ask.busy=false;if(input)input.disabled=false;
+       const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;
+       return;
+     }
    }catch(preflightError){
      console.error('Lalu — preparação do pedido falhou:',preflightError);
      ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;
-     add('Não consegui preparar este pedido. A tua mensagem continua visível; tenta novamente.','bot');
+     add('A tua mensagem ficou visível, mas houve um problema antes de contactar a IA. Tenta novamente.','bot');
      window.reportFirebaseError?.(preflightError,'Electro Mais IA / preparação',{severity:'warning',event:'request_preflight_failed'}).catch(()=>{});
      return;
    }
@@ -2483,7 +2520,7 @@ async function generateLaluImage(prompt,options={}){
        lastModelAttempted=LALU_FALLBACK_1_MODEL;
        setThinking('A usar o modelo de recuperação…');
        try{
-         answer=await attempt(fallbackModel1,content,loading,thinking,'Fallback 1',requestId,{nonStream:true,timeoutMs:remainingRequestMs()});
+         answer=await attemptWithSearchRecovery(fallbackModel1,fallbackModel1NoSearch,content,loading,thinking,'Fallback 1',requestId,{nonStream:true,timeoutMs:remainingRequestMs()});
        }catch(fallback1Err){
          fallback1Error=fallback1Err;
          if(!isRecoverableModelError(fallback1Err))throw fallback1Err;
@@ -2502,7 +2539,7 @@ async function generateLaluImage(prompt,options={}){
      }else{
        try{
          lastModelAttempted=LALU_PRIMARY_MODEL;
-         answer=await attempt(primaryModel,content,loading,thinking,'Modelo principal',requestId,{timeoutMs:remainingRequestMs()});
+         answer=await attemptWithSearchRecovery(primaryModel,primaryModelNoSearch,content,loading,thinking,'Modelo principal',requestId,{timeoutMs:remainingRequestMs()});
          clearFallbackUntil();
          setRecoveryState({failures:0,lastAttemptAt:Date.now(),lastSuccessAt:Date.now(),lastReason:'normal request'});
        }catch(primaryErr){
@@ -2519,7 +2556,7 @@ async function generateLaluImage(prompt,options={}){
          setThinking('A tentar o primeiro modelo de recuperação…');
          lastModelAttempted=LALU_FALLBACK_1_MODEL;
          try{
-           answer=await attempt(fallbackModel1,content,loading,thinking,'Fallback 1',requestId,{nonStream:true,timeoutMs:remainingRequestMs()});
+           answer=await attemptWithSearchRecovery(fallbackModel1,fallbackModel1NoSearch,content,loading,thinking,'Fallback 1',requestId,{nonStream:true,timeoutMs:remainingRequestMs()});
          }catch(fallback1Err){
            fallback1Error=fallback1Err;
            if(!isRecoverableModelError(fallback1Err))throw fallback1Err;
@@ -2556,24 +2593,24 @@ async function generateLaluImage(prompt,options={}){
          return;
        }
        thinking.remove();loading.classList.remove('ai-loading');
-       // Mesmo sem resposta da IA, conservar a mensagem do utilizador no histórico local/nuvem.
        const lastEntry=conversation[conversation.length-1];
        if(!(lastEntry&&lastEntry.role==='user'&&lastEntry.text===text)){
          conversation.push({role:'user',text});
-         try{await persistLaluConversation();}catch(saveError){console.warn('Não foi possível guardar a mensagem sem resposta:',saveError);}
+         try{await persistLaluConversation()}catch(saveError){console.warn('Não foi possível guardar a mensagem sem resposta:',saveError)}
        }
        const code=String(e?.code||'');
        const raw=String(e?.message||'');
-       let msg='❌ A IA não conseguiu responder neste momento.';
-       if(/permission|app.check|app-check|unauthenticated|403/i.test(code+' '+raw)) msg='🔐 A Electro Mais IA precisa de uma verificação de segurança válida. O administrador deve confirmar o Firebase App Check e a configuração do AI Logic.';
-       else if(isQuotaError(e)) msg='⏳ A Lalu está temporariamente indisponível. Aguarda alguns instantes e tenta novamente.';
-       else if(/400|invalid|invalid-content/i.test(code+' '+raw)) msg='⚠️ O pedido enviado ao modelo de IA foi rejeitado pela configuração atual. A Lalu precisa de uma correção técnica; o erro foi registado para o Administrador.';
-       else if(/500|internal|unavailable|fetch/i.test(code+' '+raw)) msg='⚠️ O serviço de IA devolveu um erro temporário. A plataforma continua disponível; tente novamente em instantes.';
-       if(isAdminMode){
-         const primaryRaw=primaryError?.message?String(primaryError.message).slice(0,700):'';
-         msg += `\n\n[ADMIN] Código: ${code||'sem-código'}\n[ADMIN] Erro técnico: ${raw.slice(0,700)}\n[ADMIN] Modelo em falha: ${lastModelAttempted}\n[ADMIN] Rotação: ${primaryFailed?'principal → fallback 1 → fallback 2 conforme necessário':'não necessária'};`;
-         if(primaryRaw && primaryRaw!==raw) msg += `\n[ADMIN] Erro do principal (${primaryFailed?LALU_PRIMARY_MODEL:'—'}): ${primaryRaw}`;
-       }
+       let msg='❌ Não consegui concluir a resposta desta vez. A tua mensagem continua no chat; tenta novamente.';
+       let likelyCause='Falha não classificada';
+       let recommendedAction='Repetir o teste e consultar os registos do Firebase AI Logic.';
+       if(/permission|app.check|app-check|unauthenticated|403/i.test(code+' '+raw)){msg='🔐 O serviço de IA não autorizou este pedido. A plataforma precisa de verificar a configuração de segurança antes de voltar a responder.';likelyCause='Autorização ou Firebase App Check';recommendedAction='Confirmar o estado do App Check, os tokens da aplicação e as permissões do Firebase AI Logic.';}
+       else if(isQuotaError(e)){msg='⏳ A Lalu atingiu temporariamente um limite de utilização ou está sob elevada procura. O sistema tentará recuperar sem interromper a conversa.';likelyCause='Limite de utilização ou quota do modelo';recommendedAction='Verificar quotas, faturação e limites do modelo; manter o fallback activo durante a janela de recuperação.';}
+       else if(/invalid-content|role.*user|user.*follow.*user/i.test(raw)){msg='⚠️ O formato do contexto da conversa foi rejeitado pelo modelo. A mensagem foi preservada; o sistema precisa de corrigir a preparação do histórico.';likelyCause='Histórico de conversa incompatível com o modelo';recommendedAction='Inspeccionar a sequência de mensagens e o formato enviado ao startChat.';}
+       else if(isGoogleSearchToolError(e)){msg='🌐 A pesquisa externa falhou. Isto não significa que a Lalu esteja sem conhecimento; tenta novamente e, se possível, ela responderá sem pesquisa em tempo real.';likelyCause='Ferramenta Google Search devolveu uma chamada inválida';recommendedAction='Repetir no mesmo modelo sem a ferramenta Google Search; não activar a janela de 15 minutos por este erro.';}
+       else if(/400|invalid/i.test(code+' '+raw)){msg='⚠️ O modelo recusou o formato deste pedido. A mensagem ficou guardada, mas é necessária uma correcção técnica na configuração enviada.';likelyCause='Pedido ou conteúdo em formato não aceite';recommendedAction='Validar o conteúdo, os papéis das mensagens, as ferramentas e a versão do SDK.';}
+       else if(/500|internal|unavailable|fetch/i.test(code+' '+raw)){msg='⚠️ O serviço de IA teve uma falha temporária. A plataforma vai tentar usar a rota de recuperação sem te obrigar a mudar de conversa.';likelyCause='Indisponibilidade temporária do serviço';recommendedAction='Manter a janela de recuperação de 15 minutos e verificar a disponibilidade do fornecedor.';}
+       else if(/timeout|timed out|aborted/i.test(code+' '+raw)){msg='⌛ A resposta demorou mais do que o limite permitido. A conversa não foi apagada; tenta novamente.';likelyCause='Tempo limite excedido';recommendedAction='Medir latência por modelo e verificar se a pesquisa ou o contexto estão demasiado pesados.';}
+       const adminTechnical=`Diagnóstico técnico\nCódigo: ${code||'não fornecido'}\nModelo/rota: ${lastModelAttempted}\nCausa provável: ${likelyCause}\nAcção recomendada: ${recommendedAction}\nErro original: ${raw.slice(0,1200)}\nModelo principal falhou: ${primaryFailed?'sim':'não'}\nFallback 1 falhou: ${fallback1Error?'sim':'não'}\nFallback 2 falhou: ${fallback2Failed?'sim':'não'}\nJanela de recuperação: ${Date.now()<getFallbackUntil()?'activa até '+new Date(getFallbackUntil()).toLocaleString('pt-MZ'):'inactiva'}`;
        loading.textContent='';
        loading.classList.add('ai-error-bubble');
        const errSummary=document.createElement('div');
@@ -2584,7 +2621,7 @@ async function generateLaluImage(prompt,options={}){
          const details=document.createElement('details');
          details.className='ai-admin-details';
          const sum=document.createElement('summary');sum.textContent='Detalhes técnicos';details.appendChild(sum);
-         const pre=document.createElement('pre');pre.textContent=msg;details.appendChild(pre);const recovery=document.createElement('div');recovery.className='ai-admin-recovery-status';recovery.textContent=`Recuperação: ${Date.now()<getFallbackUntil()?'ativa':'livre'} · Principal: ${LALU_PRIMARY_MODEL} · Fallback 1: ${LALU_FALLBACK_1_MODEL} · Fallback 2: ${LALU_FALLBACK_2_MODEL}`;details.appendChild(recovery);
+         const pre=document.createElement('pre');pre.textContent=adminTechnical;details.appendChild(pre);const recovery=document.createElement('div');recovery.className='ai-admin-recovery-status';recovery.textContent=`Recuperação: ${Date.now()<getFallbackUntil()?'ativa':'livre'} · Principal: ${LALU_PRIMARY_MODEL} · Fallback 1: ${LALU_FALLBACK_1_MODEL} · Fallback 2: ${LALU_FALLBACK_2_MODEL}`;details.appendChild(recovery);
          loading.appendChild(details);
        }
        const retry=document.createElement('button');
