@@ -2304,7 +2304,7 @@ async function generateLaluImage(prompt,options={}){
  function isQuotaError(e){const t=String(e?.code||'')+' '+String(e?.message||'');return /(^|[^0-9])429([^0-9]|$)|quota|resource exhausted|rate limit|too many requests/i.test(t)}
  function isRecoverableModelError(e){
    const t=String(e?.code||'')+' '+String(e?.message||'');
-   return /(^|[^0-9])(429|500|502|503|504)([^0-9]|$)|quota|resource exhausted|rate limit|too many requests|temporarily|high demand|unavailable|internal|timeout|timed out|fetch failed|malformed[ _-]*function[ _-]*call|function call.{0,40}malformed|google_search/i.test(t);
+   return /(^|[^0-9])(429|500|502|503|504)([^0-9]|$)|quota|resource exhausted|rate limit|too many requests|temporarily|high demand|unavailable|internal|timeout|timed out|fetch failed|malformed[ _-]*function[ _-]*call|function call.{0,80}malformed|google_search|candidate was blocked/i.test(t);
  }
  function getRecoveryWaitMs(){
    const st=getRecoveryState();
@@ -2425,20 +2425,30 @@ async function generateLaluImage(prompt,options={}){
  }
  async function ask(text,attachment=null,options={}){
    if(!text||!text.trim()||ask.busy)return;
-   text=text.trim();ask.busy=true;try{Promise.resolve(window.laluSuperviseUserMessage?.(text)).catch(e=>console.warn('Supervisão da Lalu indisponível:',e));}catch(e){console.warn('Supervisão da Lalu indisponível:',e);}
+   text=text.trim();ask.busy=true;
+   // Mostrar a mensagem imediatamente. A interface não deve depender da resposta do modelo.
+   if(!options.skipUserBubble)add((attachment?'📎 '+attachment.name+'\n':'')+text,'user');
+   try{Promise.resolve(window.laluSuperviseUserMessage?.(text)).catch(e=>console.warn('Supervisão da Lalu indisponível:',e));}catch(e){console.warn('Supervisão da Lalu indisponível:',e);}
    let commercialReferralResult=null;
-   if(laluIsCommercialReferral(text)){
-     commercialReferralResult=await laluCreateCommercialReferral(text);
-     if(!commercialReferralResult.ok){ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;add('Não consegui encaminhar a proposta com segurança. A conversa não foi marcada como enviada. '+commercialReferralResult.error,'bot');return;}
+   try{
+     if(laluIsCommercialReferral(text)){
+       commercialReferralResult=await laluCreateCommercialReferral(text);
+       if(!commercialReferralResult.ok){ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;add('Não consegui encaminhar a proposta com segurança. A conversa não foi marcada como enviada. '+commercialReferralResult.error,'bot');return;}
+     }
+     const directAction=await tryLaluAdminAction(text);
+     if(directAction){add(directAction.text,'bot');ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;return;}
+   }catch(preflightError){
+     console.error('Lalu — preparação do pedido falhou:',preflightError);
+     ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;
+     add('Não consegui preparar este pedido. A tua mensagem continua visível; tenta novamente.','bot');
+     window.reportFirebaseError?.(preflightError,'Electro Mais IA / preparação',{severity:'warning',event:'request_preflight_failed'}).catch(()=>{});
+     return;
    }
-   const directAction=await tryLaluAdminAction(text);
-   if(directAction){add(directAction.text,'bot');ask.busy=false;if(input)input.disabled=false;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=false;return;}
    // Pedidos de imagem seguem diretamente para o gerador FLUX. Não devem passar pelo Gemini,
    // para evitar que a Lalu apenas diga "vou gerar" sem apresentar a imagem.
    if(!attachment && isImageGenerationRequest(text)){
      if(input)input.disabled=true;
      const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
-     add(text,'user');
      try{
        await generateLaluImage(cleanImagePrompt(text));
      }catch(e){
@@ -2458,7 +2468,7 @@ async function generateLaluImage(prompt,options={}){
    const requestStartedAt=Date.now();
    const remainingRequestMs=()=>Math.max(500,REQUEST_MAX_MS-(Date.now()-requestStartedAt));
    if(input)input.disabled=true;const submit=form?.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
-   if(!options.skipUserBubble){add((attachment?'📎 '+attachment.name+'\n':'')+text,'user');}const thinking=document.createElement('div');thinking.className='ai-thinking';thinking.setAttribute('role','status');thinking.setAttribute('aria-live','polite');thinking.innerHTML='<span>A preparar resposta…</span><span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span>';box.appendChild(thinking);const loading=add('','bot');loading.classList.add('ai-loading');loading.setAttribute('aria-live','polite');const setThinking=(label)=>{if(!thinking.isConnected)box.insertBefore(thinking,loading);const labelNode=thinking.querySelector('span');if(labelNode)labelNode.textContent=label;loading.textContent='';loading.classList.add('ai-loading');box.scrollTop=box.scrollHeight;};box.scrollTop=box.scrollHeight;
+   const thinking=document.createElement('div');thinking.className='ai-thinking';thinking.setAttribute('role','status');thinking.setAttribute('aria-live','polite');thinking.innerHTML='<span>A preparar resposta…</span><span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span>';box.appendChild(thinking);const loading=add('','bot');loading.classList.add('ai-loading');loading.setAttribute('aria-live','polite');const setThinking=(label)=>{if(!thinking.isConnected)box.insertBefore(thinking,loading);const labelNode=thinking.querySelector('span');if(labelNode)labelNode.textContent=label;loading.textContent='';loading.classList.add('ai-loading');box.scrollTop=box.scrollHeight;};box.scrollTop=box.scrollHeight;
    let lastModelAttempted = Date.now()<getFallbackUntil() ? LALU_FALLBACK_1_MODEL : LALU_PRIMARY_MODEL;
    let primaryError = null;
    let primaryFailed = false;
@@ -2546,6 +2556,12 @@ async function generateLaluImage(prompt,options={}){
          return;
        }
        thinking.remove();loading.classList.remove('ai-loading');
+       // Mesmo sem resposta da IA, conservar a mensagem do utilizador no histórico local/nuvem.
+       const lastEntry=conversation[conversation.length-1];
+       if(!(lastEntry&&lastEntry.role==='user'&&lastEntry.text===text)){
+         conversation.push({role:'user',text});
+         try{await persistLaluConversation();}catch(saveError){console.warn('Não foi possível guardar a mensagem sem resposta:',saveError);}
+       }
        const code=String(e?.code||'');
        const raw=String(e?.message||'');
        let msg='❌ A IA não conseguiu responder neste momento.';
